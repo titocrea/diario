@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Diario</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jq6YqlZTjMbVlobqk6WtEsYnzZRDyfxTu8kehxo0wds='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rqg5ZH5Hyue2dx7uA6GV8DW4Ur/b6AY9u/d6Iozuqk8='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diario"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0604"><meta name="format-detection" content="telephone=no">
@@ -3958,7 +3958,11 @@ $('#rl').onclick = rileggi;
    Oltre alle pagine leggibili contiene la copia cifrata del diario, quella che serve a rimettere tutto nell'app.
    Catalogo in chiaro e livello di estensione dichiarato: senza, i lettori Apple mostrano pagine vuote */
 let sigillo = null; // chiavi del PDF, preparate quando si scrive il codice: il codice non resta in memoria
-const byte = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0)),
+const byte = (s) => {
+    const u = new Uint8Array(s.length);
+    for (let i = s.length; i--;) u[i] = s.charCodeAt(i);
+    return u;
+  },
   esa = (u) => '<' + [...u].map((b) => b.toString(16).padStart(2, '0')).join('') + '>',
   unisciB = (...L) => {
     const r = new Uint8Array(L.reduce((n, x) => n + x.length, 0));
@@ -4063,8 +4067,9 @@ async function inPdf(L, testata, json, sig) {
       );
     return quale.get(g);
   };
+  // si guardano uno per uno solo i tratti con segni particolari, insieme alla lettera che li precede
   const codici = (s) =>
-      /^[\x20-\x7e\xa0-\xac\xae-\xff]*$/.test(s) ? s : Array.from(seg.segment(s), (x) => segno1(x.segment)).join(''),
+      s.replace(/[^]?[^\x20-\x7e\xa0-\xac\xae-\xff]+/g, (z) => Array.from(seg.segment(z), (x) => segno1(x.segment)).join('')),
     lar = (c) => ((c < 256 ? LAR[c - 32] : (img[c - 0xe000].l * 1000) / 48) * C) / 1000;
   const righe = (s) => {
     const out = [];
@@ -4168,15 +4173,19 @@ async function inPdf(L, testata, json, sig) {
     flusso = (i, d, b) => ogg(i, `<<${d}/Length ${b.length}>>stream\n`, b, '\nendstream');
   const I0 = 7,
     P0 = I0 + img.length,
-    [IM, PG] = await Promise.all([
-      Promise.all(img.map((x) => chiuso(x.b))),
-      Promise.all(
-        F.map((p, i) => {
-          const s = `${p.mm ? p.mm + ', pagina' : 'Pagina'} ${i + 1} di ${F.length}`;
+    IM = [],
+    PG = [];
+  // a gruppi: migliaia di compressioni insieme possono esaurire la memoria del telefono
+  for (let i = 0; i < img.length; i += 40) IM.push(...(await Promise.all(img.slice(i, i + 40).map((x) => chiuso(x.b)))));
+  for (let i = 0; i < F.length; i += 40)
+    PG.push(
+      ...(await Promise.all(
+        F.slice(i, i + 40).map((p, k) => {
+          const s = `${p.mm ? p.mm + ', pagina' : 'Pagina'} ${i + k + 1} di ${F.length}`;
           return chiuso(byte(`BT\n${p.t}/F1 9 Tf 0.4 g 1 0 0 1 ${X} 24 Tm ${str(s)}Tj\nET\n0 g\n${p.i}`));
         }),
-      ),
-    ]);
+      )),
+    );
   scrivi1('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n');
   ogg(1, '<</Type/Catalog/Pages 2 0 R/Extensions<</ADBE<</BaseVersion/1.7/ExtensionLevel 8>>>>>>');
   ogg(2, `<</Type/Pages/Count ${F.length}/MediaBox[0 0 ${W} ${H}]/Kids[${F.map((_, i) => P0 + i * 2 + ' 0 R').join(' ')}]>>`);
@@ -4347,25 +4356,35 @@ async function leggiFile(f) {
   return '';
 }
 async function salvaBackup(inChiaro) {
+  const fine = () => vista === 'opt' && key && opzioni();
   await salvaOra();
-  if (await sospesi()) return;
+  if (await sospesi()) return fine();
   const m0 = meta,
     ora = new Date(),
     D = [...txt.keys()].sort();
   let nome = `diario-${oggi()}.txt`,
     tipo = 'text/plain',
     s;
-  if (inChiaro === true) s = inTesto([...(await leMie())]);
-  else {
-    const voc = (await get('voc').catch(() => null)) || undefined;
-    nome = `diario-${oggi()}.pdf`;
-    tipo = 'application/pdf';
-    s = await inPdf(
-      D.map((d) => [d, txt.get(d)]),
-      [quando(ora, D), "Per rimettere tutto nell'app: Backup e impostazioni, Carica backup, questo file."],
-      JSON.stringify({ app: 'diario', v: 2, creato: ora.toISOString(), lock, voc, days: Object.fromEntries(enc) }),
-      await sigillo,
-    );
+  try {
+    if (inChiaro === true) s = inTesto([...(await leMie())]);
+    else {
+      const voc = (await get('voc').catch(() => null)) || undefined;
+      nome = `diario-${oggi()}.pdf`;
+      tipo = 'application/pdf';
+      s = await inPdf(
+        D.map((d) => [d, txt.get(d)]),
+        [quando(ora, D), "Per rimettere tutto nell'app: Backup e impostazioni, Carica backup, questo file."],
+        JSON.stringify({ app: 'diario', v: 2, creato: ora.toISOString(), lock, voc, days: Object.fromEntries(enc) }),
+        await sigillo,
+      );
+    }
+  } catch {
+    if (key)
+      await ask({
+        t: 'Backup non riuscito',
+        p: 'Chiudi e riapri il diario, poi riprova. Se succede ancora, usa Esporta tutto in testo.',
+      });
+    return fine();
   }
   // ogni salvataggio sostituisce meta: se e' cambiato, il backup e' gia' indietro
   if (await dai(nome, s, tipo))
@@ -4375,7 +4394,7 @@ async function salvaBackup(inChiaro) {
       meta = n;
     }).catch(() => {});
   segno();
-  if (vista === 'opt') opzioni();
+  fine();
 }
 const scegli = (acc) =>
   new Promise((ok) => {
@@ -4427,15 +4446,19 @@ async function leggiBackup() {
     }
   }
 }
-// per ogni giorno: se una versione contiene gia' l'altra basta quella, altrimenti decide l'utente.
-// Il testo leggibile non dice quando e' stata cambiata ogni pagina: vale l'ora del backup e resta la versione piu' lunga
+// Le pagine che qui mancano, e quelle che il backup ha allungato dopo, entrano senza domande.
+// Tutto il resto che e' diverso si mostra e si chiede: chi carica un backup si aspetta di rivedere quello che c'e' dentro.
+// Il testo leggibile non dice quando e' stata cambiata ogni pagina: vale l'ora del file
 async function caricaBackup(dato) {
   const r = dato?.P ? dato : await leggiBackup();
   if (!r) return;
   await salvaOra();
   if (await sospesi()) return;
   const L = [],
-    D = [];
+    K = [], // svuotate qui dopo il backup
+    A = [], // allungate qui dopo il backup
+    T = [], // diverse
+    C = []; // cancellate nel backup dopo l'ultima modifica fatta qui
   let lette = 0,
     rov = 0;
   for (const [d, o] of r.P ? [...r.P].map(([d, t]) => [d, { m: r.nato, t }]) : Object.entries(r.j.days)) {
@@ -4455,39 +4478,48 @@ async function caricaBackup(dato) {
     const mio = enc.get(d),
       q = testo(d),
       nuova = !mio || rotti.has(d) || o.m > mio.m;
-    if (q === t) continue;
-    if (!q) nuova && L.push([d, t, o.m]);
-    else if (r.P && (t.includes(q) || q.includes(t))) t.includes(q) && L.push([d, t]);
-    else if (t && (nuova ? t.includes(q) : q.includes(t))) nuova && L.push([d, t, o.m]);
-    else if (t || nuova) D.push({ d, t, q, m: o.m, nuova });
+    if (q.trim() === t.trim()) continue;
+    if (!t) q && nuova && C.push({ d, t, m: o.m });
+    else if (!q) (nuova ? L : K).push(nuova ? [d, t, o.m] : { d, t });
+    else if (nuova && t.includes(q)) L.push([d, t, o.m]);
+    else if (!nuova && q.includes(t)) A.push({ d, t });
+    else T.push({ d, t, q, m: nuova ? o.m : undefined, nuova });
   }
-  if (D.length) {
-    // C = giorni cancellati nel backup dopo l'ultima modifica fatta qui
-    const [C, T] = [D.filter((x) => !x.t), D.filter((x) => x.t)].map((L) => L.map((x) => corto(x.d))),
-      E = (L) => L.slice(0, 6).join(', ') + (L.length > 6 ? ' e altre' : ''),
+  let scelta = '';
+  if (K.length + A.length + T.length + C.length) {
+    const E = (t, L) =>
+        L.length &&
+        `${t}: ${L.slice(0, 6).map((x) => corto(x.d))}${L.length > 6 ? ` e altre ${L.length - 6}` : ''}.`.replace(/,/g, ', '),
+      piu = K.length + T.length,
+      altro = A.length + T.length + C.length,
       v = await ask({
-        t: T.length ? 'Versioni diverse' : 'Pagine cancellate',
+        t: 'Il backup è diverso',
         p: [
-          T.length && `${quanti(T.length, 'pagina è diversa', 'pagine sono diverse')} tra il backup e questo diario: ${E(T)}.`,
-          C.length &&
-            `${quanti(C.length, 'pagina è scritta', 'pagine sono scritte')} qui ma ${C.length === 1 ? 'risulta cancellata' : 'risultano cancellate'} nel backup: ${E(C)}.` +
-              (T.length ? ' Con "Tieni entrambe" il testo resta, con "Tieni le più recenti" si cancella.' : ''),
+          E('Svuotate qui dopo il backup', K),
+          E('Allungate qui dopo il backup', A),
+          E('Con un testo diverso', T),
+          E('Scritte qui ma cancellate nel backup', C),
+          piu && altro
+            ? 'Con Unisci non si perde nulla: le pagine svuotate tornano e, dove i testi sono diversi, restano tutti e due.'
+            : '',
         ]
           .filter(Boolean)
-          .join('\n\n'),
+          .join('\n'),
         b: [
-          ['tutte', T.length ? 'Tieni entrambe' : 'Tieni il testo', 1],
-          ['nuove', r.P ? 'Tieni quelle del backup' : T.length ? 'Tieni le più recenti' : 'Cancella anche qui'],
-          ['no', 'Annulla'],
+          ...(piu ? [['unisci', altro ? 'Unisci' : 'Rimetti le pagine', 1]] : []),
+          ['qui', "Lascia com'è qui", !piu],
+          ...(altro ? [['backup', "Com'era nel backup"]] : []),
         ],
       });
     if (v.v === 'no') return;
-    for (const x of D)
-      if (v.v === 'nuove') r.P ? L.push([x.d, x.t]) : x.nuova && L.push([x.d, x.t, x.m]);
-      else if (x.t) {
+    scelta = v.v;
+    if (scelta === 'unisci') {
+      for (const x of K) L.push([x.d, x.t]);
+      for (const x of T) {
         const [a, b] = x.nuova ? [x.t, x.q] : [x.q, x.t];
-        L.push([x.d, `${a}\n\n[Altra versione]\n${b}`]);
+        if (!a.includes(b)) L.push([x.d, b.includes(a) ? b : `${a}\n\n[Altra versione]\n${b}`]);
       }
+    } else if (scelta === 'backup') for (const x of [...K, ...A, ...T, ...C]) L.push([x.d, x.t, x.m]);
   }
   try {
     const n = await inCoda(() => mettiTanti(L));
@@ -4496,7 +4528,11 @@ async function caricaBackup(dato) {
       t: 'Backup letto',
       p:
         `Pagine leggibili nel backup: ${lette}.\n` +
-        (n ? `Pagine aggiornate qui: ${n}.` : 'Il diario era già aggiornato.') +
+        (n
+          ? `Pagine rimesse o aggiornate: ${n}.`
+          : scelta
+            ? 'Non ho cambiato nulla.'
+            : 'Il diario ha già tutto quello che contiene.') +
         (rov ? `\nPagine rovinate nel backup, saltate: ${rov}.` : '') +
         (r.manca || ''),
     });
@@ -4768,7 +4804,16 @@ function opzioni() {
         (scaduto() ? 'Va fatto adesso.' : meta.dirty ? `Il prossimo il ${corto(pr < oggi() ? oggi() : pr)}.` : 'Tutto salvato.'),
     }),
     el('p', { textContent: 'Il backup è un PDF con tutti i giorni. Si legge anche fuori da qui, con il codice del diario.' }),
-    el('div', { className: 'g' }, B('Salva backup', salvaBackup), B('Carica backup', caricaBackup, 1)),
+    el(
+      'div',
+      { className: 'g' },
+      B('Salva backup', (e) => {
+        e.target.textContent = 'Preparo il file...';
+        e.target.disabled = true;
+        salvaBackup();
+      }),
+      B('Carica backup', caricaBackup, 1),
+    ),
     H('Testo'),
     seg('t', 'm', [
       ['p', 'Piccolo'],
@@ -4787,7 +4832,7 @@ function opzioni() {
     el('p', {
       className: 'cre',
       textContent:
-        `Versione 12. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
+        `Versione 13. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
         'Emblemi: game-icons.net (Lorc, Delapouite e altri), licenza CC BY 3.0. Caratteri: IM Fell di Igino Marini, UnifrakturCook, Cutive Mono, licenza OFL. Correttore: lessico Morph-it! (Baroni, Zanchetta) e parole comuni dal progetto LanguageTool, LGPL 2.1; dizionario ortografico di Andrea Pescetti e PLIO, GPL 3.',
     }),
   );
