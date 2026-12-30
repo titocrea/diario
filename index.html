@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Diario</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8BisgiwyL0+L4BR5TpTt8WOVRp4frsKig8NEcdkbVlg='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-snahW06VrK6l7X1mBcbJOwDnaDdaiAoLzcMk79wZ1Cw='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diario"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0604"><meta name="format-detection" content="telephone=no">
@@ -3788,9 +3788,9 @@ async function leMie() {
 const salvaMie = () => inCoda(async () => set('voc', await cifra(key, JSON.stringify([...miei]), 'parole'))).catch(() => {});
 // dal backup: si aggiungono a quelle che ci sono gia'
 async function prendiParole(r) {
-  if (!r.j.voc) return;
+  if (!(r.P ? r.parole.length : r.j.voc)) return;
   try {
-    const P = JSON.parse(await chiaro(r.k, r.j.voc, 'parole')),
+    const P = r.P ? r.parole : JSON.parse(await chiaro(r.k, r.j.voc, 'parole')),
       M = await leMie(),
       n = M.size;
     for (const w of P) if (typeof w === 'string') M.add(w);
@@ -3958,7 +3958,7 @@ const mobile =
   /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
 async function dai(nome, s, tipo) {
   if (mobile)
-    for (const ty of [tipo, 'text/plain']) {
+    for (const ty of new Set([tipo, 'text/plain'])) {
       const f = new File([s], nome, { type: ty });
       if (!navigator.canShare?.({ files: [f] })) continue;
       for (let i = 2; i--;)
@@ -3998,14 +3998,108 @@ async function dai(nome, s, tipo) {
   });
   return r.v === 'ok';
 }
-async function salvaBackup() {
+// backup leggibile: una riga di titolo per ogni giorno, poi il testo cosi' com'e'.
+// Una riga del diario uguale a un titolo prende uno spazio davanti, tolto alla rilettura
+const rTit = /^=== \S+ (\d{1,2}) (\S+) (\d{4}) ===\s*$/,
+  rRiga = /^ *=== .* ===\s*$/,
+  FINE = '=== Fine del diario ===',
+  PAR = 'Parole insegnate al correttore: ';
+function inTesto(parole) {
+  const D = [...txt.keys()].sort(),
+    ora = new Date();
+  return (
+    // il primo carattere dice a iPhone e Windows come leggere gli accenti
+    '\ufeffDIARIO\n' +
+    `Backup di ${lungo(iso(ora))}, ore ${p2(ora.getHours())}:${p2(ora.getMinutes())}. Pagine: ${D.length}` +
+    (D.length ? `, da ${lungo(D[0])} a ${lungo(D.at(-1))}.\n` : '.\n') +
+    (rotti.size ? `Pagine rovinate, non incluse: ${[...rotti].sort().map(lungo).join(', ')}.\n` : '') +
+    "Per rimettere tutto nell'app: Backup e impostazioni, Carica backup. Non cambiare le righe con ===.\n\n\n" +
+    D.map((d) => {
+      const t = txt.get(d).split('\n');
+      return `=== ${maiu(lungo(d))} ===\n\n${t.map((l) => (rRiga.test(l) ? ' ' + l : l)).join('\n')}\n\n\n`;
+    }).join('') +
+    FINE +
+    (parole.length ? '\n\n' + PAR + parole.sort().join(', ') : '') +
+    '\n'
+  );
+}
+// accetta anche un file risalvato con altri a capo; undefined se non e' un backup leggibile
+function daTesto(s) {
+  const P = new Map();
+  let g,
+    L = [],
+    nato,
+    n,
+    fine = false,
+    parole = [];
+  const chiudiPagina = () => {
+    if (g) {
+      if (L[0] === '') L.shift();
+      for (let i = 2; i-- && L.at(-1) === '';) L.pop();
+      const t = L.map((l) => (rRiga.test(l) && l[0] === ' ' ? l.slice(1) : l)).join('\n');
+      if (t.trim()) P.set(g, P.has(g) ? P.get(g) + '\n\n' + t : t);
+    }
+    g = null;
+    L = [];
+  };
+  for (const l of s.replace(/^\ufeff/, '').split(/\r?\n/)) {
+    const m = rTit.exec(l),
+      d = m && new Date(+m[3], MM.indexOf(m[2].toLowerCase()), +m[1], 12);
+    if (d && MM.includes(m[2].toLowerCase()) && d.getDate() === +m[1] && d.getFullYear() === +m[3]) {
+      chiudiPagina();
+      g = iso(d);
+    } else if (l.trimEnd() === FINE) {
+      chiudiPagina();
+      fine = true;
+    } else if (g) L.push(l);
+    else if (fine) l.startsWith(PAR) && (parole = l.slice(PAR.length).trim().split(', '));
+    else if (!n) {
+      const h = /^Backup di \S+ (\d{1,2}) (\S+) (\d{4}), ore (\d\d):(\d\d)\. Pagine: (\d+)/.exec(l);
+      if (h) {
+        nato = +new Date(+h[3], MM.indexOf(h[2]), +h[1], +h[4], +h[5]);
+        n = h[6];
+      }
+    }
+  }
+  chiudiPagina();
+  if (P.size || (fine && n))
+    return {
+      P,
+      nato,
+      parole,
+      manca: !fine || +n !== P.size ? `\nIl file non è completo: dichiara ${n || '?'} pagine, ne contiene ${P.size}.` : '',
+    };
+}
+// il file puo' essere stato risalvato da un altro programma con un'altra codifica
+async function leggiFile(f) {
+  const u = new Uint8Array(await f.arrayBuffer());
+  for (const c of u[0] === 0xff && u[1] === 0xfe ? ['utf-16le'] : ['utf-8', 'windows-1252'])
+    try {
+      return new TextDecoder(c, { fatal: true }).decode(u);
+    } catch {}
+  return '';
+}
+async function salvaBackup(cifrato) {
   await salvaOra();
   if (await sospesi()) return;
-  const voc = (await get('voc').catch(() => null)) || undefined,
-    s = JSON.stringify({ app: 'diario', v: 2, creato: new Date().toISOString(), lock, voc, days: Object.fromEntries(enc) }),
-    m0 = meta;
+  const m0 = meta,
+    [nome, s, tipo] =
+      cifrato === true
+        ? [
+            `diario-cifrato-${oggi()}.json`,
+            JSON.stringify({
+              app: 'diario',
+              v: 2,
+              creato: new Date().toISOString(),
+              lock,
+              voc: (await get('voc').catch(() => null)) || undefined,
+              days: Object.fromEntries(enc),
+            }),
+            'application/json',
+          ]
+        : [`diario-${oggi()}.txt`, inTesto([...(await leMie())]), 'text/plain'];
   // ogni salvataggio sostituisce meta: se e' cambiato, il backup e' gia' indietro
-  if (await dai(`diario-backup-${oggi()}.json`, s, 'application/json'))
+  if (await dai(nome, s, tipo))
     await inCoda(async () => {
       const n = { ...meta, bk: oggi(), dirty: meta !== m0 };
       await set('state', n);
@@ -4030,14 +4124,20 @@ const scegli = (acc) =>
     i.click();
   });
 async function leggiBackup() {
-  const f = await scegli('.json,.txt,application/json,text/plain');
+  const f = await scegli('.txt,.json,text/plain,application/json');
   if (!f) return;
   let j;
   try {
-    j = JSON.parse(await f.text());
+    const s = await leggiFile(f),
+      T = daTesto(s);
+    if (T) return { ...T, nato: T.nato || f.lastModified };
+    j = JSON.parse(s);
     if (j.app !== 'diario' || j.v !== 2 || !(j.lock?.it <= 5e6) || !j.days) throw 0;
   } catch {
-    await ask({ t: 'File sbagliato', p: 'Questo non è un backup del diario.' });
+    await ask({
+      t: 'File sbagliato',
+      p: 'Questo non è un backup del diario. Per un testo scritto altrove usa Importa da Google Docs.',
+    });
     return;
   }
   for (let m = ''; ;) {
@@ -4058,9 +4158,10 @@ async function leggiBackup() {
     }
   }
 }
-// per ogni giorno: se una versione contiene gia' l'altra basta quella, altrimenti decide l'utente
-async function caricaBackup() {
-  const r = await leggiBackup();
+// per ogni giorno: se una versione contiene gia' l'altra basta quella, altrimenti decide l'utente.
+// Il testo leggibile non dice quando e' stata cambiata ogni pagina: vale l'ora del backup e resta la versione piu' lunga
+async function caricaBackup(dato) {
+  const r = dato?.P ? dato : await leggiBackup();
   if (!r) return;
   await salvaOra();
   if (await sospesi()) return;
@@ -4068,10 +4169,13 @@ async function caricaBackup() {
     D = [];
   let lette = 0,
     rov = 0;
-  for (const [d, o] of Object.entries(r.j.days)) {
+  for (const [d, o] of r.P ? [...r.P].map(([d, t]) => [d, { m: r.nato, t }]) : Object.entries(r.j.days)) {
     if (!/^\d{4}-\d\d-\d\d$/.test(d)) continue;
     let t = '';
-    if (!o?.x || !buono(o))
+    if (r.P) {
+      t = o.t;
+      lette++;
+    } else if (!o?.x || !buono(o))
       try {
         t = await chiaro(r.k, o, giorno(d, o.m));
         lette++;
@@ -4084,6 +4188,7 @@ async function caricaBackup() {
       nuova = !mio || rotti.has(d) || o.m > mio.m;
     if (q === t) continue;
     if (!q) nuova && L.push([d, t, o.m]);
+    else if (r.P && (t.includes(q) || q.includes(t))) t.includes(q) && L.push([d, t]);
     else if (t && (nuova ? t.includes(q) : q.includes(t))) nuova && L.push([d, t, o.m]);
     else if (t || nuova) D.push({ d, t, q, m: o.m, nuova });
   }
@@ -4103,13 +4208,13 @@ async function caricaBackup() {
           .join('\n\n'),
         b: [
           ['tutte', T.length ? 'Tieni entrambe' : 'Tieni il testo', 1],
-          ['nuove', T.length ? 'Tieni le più recenti' : 'Cancella anche qui'],
+          ['nuove', r.P ? 'Tieni quelle del backup' : T.length ? 'Tieni le più recenti' : 'Cancella anche qui'],
           ['no', 'Annulla'],
         ],
       });
     if (v.v === 'no') return;
     for (const x of D)
-      if (v.v === 'nuove') x.nuova && L.push([x.d, x.t, x.m]);
+      if (v.v === 'nuove') r.P ? L.push([x.d, x.t]) : x.nuova && L.push([x.d, x.t, x.m]);
       else if (x.t) {
         const [a, b] = x.nuova ? [x.t, x.q] : [x.q, x.t];
         L.push([x.d, `${a}\n\n[Altra versione]\n${b}`]);
@@ -4123,7 +4228,8 @@ async function caricaBackup() {
       p:
         `Pagine leggibili nel backup: ${lette}.\n` +
         (n ? `Pagine aggiornate qui: ${n}.` : 'Il diario era già aggiornato.') +
-        (rov ? `\nPagine rovinate nel backup, saltate: ${rov}.` : ''),
+        (rov ? `\nPagine rovinate nel backup, saltate: ${rov}.` : '') +
+        (r.manca || ''),
     });
   } catch {
     await ask({ t: 'Ripristino non riuscito', p: 'Il telefono non riesce a salvare. Il diario è rimasto come prima.' });
@@ -4260,7 +4366,13 @@ async function importa() {
   if (!f) return;
   let R;
   try {
-    R = /\.docx$/i.test(f.name) ? await docx(await f.arrayBuffer()) : (await f.text()).split(/\r?\n/);
+    if (/\.docx$/i.test(f.name)) R = await docx(await f.arrayBuffer());
+    else {
+      const s = await leggiFile(f),
+        T = daTesto(s);
+      if (T) return caricaBackup({ ...T, nato: T.nato || f.lastModified });
+      R = s.split(/\r?\n/);
+    }
   } catch {
     return void (await ask({ t: 'Non riesco a leggerlo', p: 'Serve il file Word (.docx) scaricato da Google Docs.' }));
   }
@@ -4303,66 +4415,46 @@ async function importa() {
   }
   opzioni();
 }
-async function esporta() {
-  const r = await ask({
-    t: 'Esporta testo',
-    p: 'Crea un file leggibile da chiunque, senza codice.',
-    b: [
-      ['ok', 'Esporta', 1],
-      ['no', 'Annulla'],
-    ],
-  });
-  if (r.v === 'ok')
-    await dai(
-      `diario-${oggi()}.txt`,
-      [...txt.keys()]
-        .sort()
-        .map((d) => lungo(d) + '\n\n' + txt.get(d))
-        .join('\n\n\n'),
-      'text/plain',
-    );
-}
 const LUNGO = 8,
   debole = (c) =>
     c.length < LUNGO
       ? `Almeno ${LUNGO} caratteri.`
       : /^\d+$/.test(c) && c.length < 14
-        ? 'Non solo numeri: chi trova un backup li proverebbe tutti in poco tempo.'
+        ? 'Non solo numeri: chi copia un backup cifrato li proverebbe tutti in poco tempo.'
         : '';
-async function cambia() {
+// chiede un codice nuovo, due volte; niente se si annulla
+async function codiceNuovo(t, p, ok) {
   for (let m = ''; ;) {
     const r = await ask({
-      t: 'Cambia codice',
-      p: m || 'I backup già salvati si aprono solo con il codice vecchio.',
+      t,
+      p: m || p,
       f: [
         ['a', 'Codice nuovo'],
         ['b', 'Ripeti il codice'],
       ],
       b: [
-        ['ok', 'Cambia', 1],
+        ['ok', ok, 1],
         ['no', 'Annulla'],
       ],
     });
     if (r.v !== 'ok') return;
-    if (debole(r.a)) {
-      m = debole(r.a);
-      continue;
-    }
-    if (r.a !== r.b) {
-      m = 'I due codici sono diversi.';
-      continue;
-    }
-    try {
-      await cambiaChiave(r.a);
-    } catch {
-      return void (await ask({
-        t: 'Codice non cambiato',
-        p: 'Il telefono non riesce a salvare. Vale ancora il codice di prima.',
-      }));
-    }
-    await ask({ t: 'Codice cambiato', p: 'Salva un backup nuovo.' });
-    return opzioni();
+    m = debole(r.a) || (r.a === r.b ? '' : 'I due codici sono diversi.');
+    if (!m) return r.a;
   }
+}
+async function cambia() {
+  const c = await codiceNuovo('Cambia codice', 'I backup cifrati già salvati si aprono solo con il codice vecchio.', 'Cambia');
+  if (!c) return;
+  try {
+    await cambiaChiave(c);
+  } catch {
+    return void (await ask({
+      t: 'Codice non cambiato',
+      p: 'Il telefono non riesce a salvare. Vale ancora il codice di prima.',
+    }));
+  }
+  await ask({ t: 'Codice cambiato', p: 'Da adesso il diario si apre con il codice nuovo.' });
+  opzioni();
 }
 function opzioni() {
   const g = giorniBk(),
@@ -4395,6 +4487,7 @@ function opzioni() {
         '. ' +
         (scaduto() ? 'Va fatto adesso.' : meta.dirty ? `Il prossimo il ${corto(pr < oggi() ? oggi() : pr)}.` : 'Tutto salvato.'),
     }),
+    el('p', { textContent: 'Il backup è un file di testo con tutto il diario: lo legge chiunque lo apra.' }),
     el('div', { className: 'g' }, B('Salva backup', salvaBackup), B('Carica backup', caricaBackup, 1)),
     H('Testo'),
     seg('t', 'm', [
@@ -4407,14 +4500,14 @@ function opzioni() {
       'div',
       { className: 'g' },
       B('Importa da Google Docs', importa, 1),
-      B('Esporta tutto in testo', esporta, 1),
+      B('Copia cifrata', () => salvaBackup(true), 1),
       B('Cambia codice', cambia, 1),
       B('Chiudi il diario', blocca, 1),
     ),
     el('p', {
       className: 'cre',
       textContent:
-        `Versione 10. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
+        `Versione 11. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
         'Emblemi: game-icons.net (Lorc, Delapouite e altri), licenza CC BY 3.0. Caratteri: IM Fell di Igino Marini, UnifrakturCook, Cutive Mono, licenza OFL. Correttore: lessico Morph-it! (Baroni, Zanchetta) e parole comuni dal progetto LanguageTool, LGPL 2.1; dizionario ortografico di Andrea Pescetti e PLIO, GPL 3.',
     }),
   );
@@ -4603,10 +4696,23 @@ $('#lf').onsubmit = async (e) => {
 $('#have').onclick = async () => {
   const r = await leggiBackup();
   if (!r) return;
-  const G = Object.entries(r.j.days).filter(([d, o]) => /^\d{4}-\d\d-\d\d$/.test(d) && buono(o));
+  let k = r.k,
+    l = r.j?.lock,
+    G;
   try {
-    if (!(await inizia(r.j.lock, { start: oggi(), bk: iso(new Date(r.j.creato)), dirty: false }, G))) return;
-    key = r.k;
+    if (r.P) {
+      const c = await codiceNuovo(
+        'Codice',
+        `Backup del ${corto(iso(new Date(r.nato)))}, pagine: ${r.P.size}.${r.manca}\nScegli il codice per aprire il diario su questo telefono.`,
+        'Carica',
+      );
+      if (!c) return;
+      k = await impK(rb(32));
+      l = await avvolgi(k, c);
+      G = await Promise.all([...r.P].map(async ([d, t]) => [d, { m: r.nato, ...(await cifra(k, t, giorno(d, r.nato))) }]));
+    } else G = Object.entries(r.j.days).filter(([d, o]) => /^\d{4}-\d\d-\d\d$/.test(d) && buono(o));
+    if (!(await inizia(l, { start: oggi(), bk: iso(new Date(r.nato || r.j.creato)), dirty: false }, G))) return;
+    key = k;
     await prendiParole(r);
     await entra();
   } catch (x) {
