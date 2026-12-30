@@ -1,0 +1,4699 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Diario</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8BisgiwyL0+L4BR5TpTt8WOVRp4frsKig8NEcdkbVlg='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diario"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0604"><meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="arte.css">
+<style>
+[hidden] {
+  display: none !important;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #0b0604;
+  overscroll-behavior: none;
+}
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --ink: #2a1508;
+  --ink2: #54351a;
+  --rosso: #8a1410;
+  --oro: #d9a95a;
+  --cera: #ecd3a4;
+  --testo: 20px;
+  --nav: calc(58px + var(--sab) * 0.72);
+}
+body {
+  font:
+    18px/1.4 Fell,
+    Georgia,
+    serif;
+  color: var(--cera);
+  -webkit-text-size-adjust: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0604;
+}
+.scr {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+}
+.scr.on {
+  display: flex;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+  outline: 0;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.got {
+  font-family: Got, serif;
+  font-weight: 700;
+}
+.b {
+  min-height: 50px;
+  padding: 10px 16px 12px;
+  width: 100%;
+  display: block;
+  text-align: center;
+  font:
+    21px/26px FellSC,
+    Fell,
+    serif;
+  color: #1f0f04;
+  background: linear-gradient(#dcb06a, #b98540 55%, #9a6a2e);
+  border: 1px solid #2b1606;
+  box-shadow:
+    inset 0 1px 0 #f6dba6b0,
+    inset 0 0 0 3px #7d531f66,
+    0 3px 10px #0009;
+  border-radius: 3px;
+}
+.b:active {
+  filter: brightness(0.86);
+}
+.b.s {
+  background: #140a05b8;
+  color: var(--cera);
+  border-color: #8a6230;
+  box-shadow: inset 0 0 0 3px #00000040;
+}
+.fog .b.s {
+  background: #5a34141c;
+  color: var(--ink);
+  border-color: #6d451f;
+  box-shadow: none;
+}
+:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 2px;
+}
+.fog :focus-visible {
+  outline-color: var(--rosso);
+}
+.f {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  background: #120905d9;
+  color: #f3dfb6;
+  font-size: 20px;
+  border: 1px solid #8a6230;
+  border-radius: 3px;
+  box-shadow: inset 0 2px 8px #000;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.f::placeholder {
+  color: #b3946a;
+}
+.f::-webkit-search-cancel-button {
+  display: none;
+}
+.fog .f {
+  background: #fff2d066;
+  color: var(--ink);
+  border-color: #6d451f;
+  box-shadow: none;
+}
+.fog .f::placeholder {
+  color: #6a4827;
+}
+.ic {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  color: var(--oro);
+}
+.ic svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 1px 2px #000);
+}
+.ic[disabled] {
+  opacity: 0.28;
+}
+.ic em {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 21px;
+  height: 21px;
+  display: none;
+  background-size: 100% 100%;
+}
+.ic em.on {
+  display: block;
+}
+.top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--sat) + 6px) 8px 0;
+  position: relative;
+  z-index: 3;
+}
+.top .sp {
+  flex: 1;
+}
+.sc {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+/* foglio di pergamena: testa, corpo ripetibile, piede */
+.fog {
+  position: relative;
+  container-type: inline-size;
+  color: var(--ink);
+  width: calc(100% - 8px);
+  max-width: 760px;
+  margin: 0 auto;
+}
+.fog > .pt,
+.fog > .pm,
+.fog > .pp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  background-size: 100% auto;
+}
+.fog > .pt,
+.fog > .pp {
+  height: 15.385cqw;
+  background-size: 100% 100%;
+  z-index: 1;
+}
+.fog > .pt {
+  top: 0;
+}
+.fog > .pp {
+  bottom: 0;
+}
+.fog > .pm {
+  top: 9cqw;
+  bottom: 9cqw;
+  background-repeat: repeat-y;
+  background-position: 0 -9cqw;
+}
+.fog > .in {
+  position: relative;
+  z-index: 2;
+}
+/* portone */
+#lock {
+  justify-content: flex-end;
+  align-items: center;
+  background-size: cover;
+  background-position: 50% 0;
+  padding: 0 26px calc(var(--sab) + 7vh);
+}
+#lock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0000 52%, #070302d9 80%, #070302);
+}
+#lock form {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  display: grid;
+  gap: 10px;
+}
+#lock h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+#msg {
+  min-height: 26px;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+}
+/* biblioteca */
+#lib {
+  padding-bottom: var(--nav);
+}
+#lib .top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+#lib .top > * {
+  pointer-events: auto;
+}
+#io {
+  background: #0e0704b0;
+  border: 1px solid #7a5426;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.nave {
+  position: relative;
+  height: min(92vw, 58vh);
+  background-size: cover;
+  background-position: 50% 40%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 24px 18px;
+  gap: 6px;
+}
+.nave::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 46%;
+  background: linear-gradient(#0b060400, #0b0604e6 78%, #0b0604);
+}
+.nave > * {
+  position: relative;
+  z-index: 1;
+  max-width: 340px;
+}
+.nave .ieri {
+  font-style: italic;
+  min-height: 36px;
+  color: #ffb79c;
+  text-shadow: 0 1px 3px #000;
+  text-decoration: underline;
+  text-decoration-color: #b8341f;
+  text-underline-offset: 4px;
+}
+.anno {
+  position: relative;
+  aspect-ratio: 3.9/1.72;
+  background-size: 100% 100%;
+  margin-bottom: -1px;
+}
+.anno div {
+  position: absolute;
+  left: 23%;
+  right: 23%;
+  bottom: 19%;
+  height: 37%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #eabf72;
+  text-shadow:
+    0 -1px 0 #000,
+    0 0 14px #c7802a55;
+}
+.anno .px {
+  font-size: 33px;
+  line-height: 32px;
+}
+.anno small {
+  font-size: 14px;
+  line-height: 17px;
+  color: #d2ab6d;
+  white-space: nowrap;
+}
+.bl {
+  max-width: 430px;
+  margin: 0 auto;
+  overflow-x: clip;
+}
+.blo {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.rip {
+  position: relative;
+  aspect-ratio: 3.9/3.72;
+  background-size: 100% 100%;
+}
+.dor,
+.cosa {
+  position: absolute;
+  bottom: 0;
+  width: 30%;
+  height: 100%;
+  display: block;
+}
+.dor i,
+.cosa {
+  background-repeat: no-repeat;
+}
+.dor .t {
+  position: absolute;
+  left: 50%;
+  bottom: 8.06%;
+  height: 97.3%;
+  aspect-ratio: 1.36/3.62;
+  translate: -50% 0;
+  background-size: 100% 100%;
+}
+.dor .w {
+  position: absolute;
+  left: 4%;
+  top: 6%;
+  background-size: 100% 100%;
+  aspect-ratio: 1;
+}
+.dor:nth-child(2n) .w {
+  left: auto;
+  right: 4%;
+  scale: -1 1;
+}
+.dor .n {
+  position: absolute;
+  left: 11%;
+  right: 11%;
+  bottom: 2.2%;
+  height: 6%;
+  background: linear-gradient(90deg, #c79a5a, #e8c68c 30%, #dcb576 75%, #b98a4c);
+  border-radius: 1px;
+  display: grid;
+  place-items: center;
+  font: italic 14px/1 Fell;
+  color: #35190a;
+  white-space: nowrap;
+}
+.dor .n.r {
+  color: #8d0f0a;
+}
+.dor .nas {
+  position: absolute;
+  left: 83%;
+  bottom: -3%;
+  width: 8px;
+  height: 22%;
+  background: linear-gradient(90deg, #5d0907, #a81a12 40%, #6d0c08);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+  box-shadow: 0 0 6px #000;
+  z-index: 1;
+}
+.dor:active .t {
+  filter: brightness(1.25);
+}
+.dor.vuo .t {
+  filter: brightness(0.5) saturate(0.6);
+}
+.cosa {
+  pointer-events: none;
+}
+.cosa .t {
+  position: absolute;
+  left: 50%;
+  bottom: 8.06%;
+  height: 97.3%;
+  aspect-ratio: 1.36/3.62;
+  translate: -50% 0;
+  background-size: 100% 100%;
+}
+.cosa.lan::before {
+  content: "";
+  position: absolute;
+  left: -70%;
+  right: -70%;
+  bottom: -8%;
+  height: 88%;
+  background: radial-gradient(closest-side, #ff9b3c52, #ff8a2a1c 55%, #0000);
+  animation: trem 5s infinite;
+}
+.angolo {
+  position: absolute;
+  width: 44%;
+  aspect-ratio: 1;
+  background-size: 100% 100%;
+  top: -2%;
+  left: 1.5%;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.angolo.d {
+  left: auto;
+  right: 1.5%;
+  scale: -1 1;
+}
+.zoc {
+  height: 70px;
+  background: linear-gradient(#1a0d06, #0b0604);
+}
+.zoc:last-child {
+  height: 24vh;
+}
+.ombra {
+  position: absolute;
+  inset: 0 0 var(--nav);
+  pointer-events: none;
+  background: radial-gradient(130% 62% at 50% 40%, #0000 30%, #07030299 78%, #070302e0);
+}
+.ombra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 46% at 50% 38%, #ff9a3a1f, #0000);
+  animation: trem 6s infinite;
+}
+@keyframes trem {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  13% {
+    opacity: 1;
+  }
+  21% {
+    opacity: 0.62;
+  }
+  34% {
+    opacity: 0.95;
+  }
+  48% {
+    opacity: 0.7;
+  }
+  57% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.8;
+  }
+  86% {
+    opacity: 0.58;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+/* sezioni */
+#nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nav);
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  z-index: 6;
+  background: linear-gradient(#2a160b, #120804);
+  border-top: 1px solid #8a6230;
+  box-shadow:
+    0 -1px 0 #000,
+    0 -10px 24px #000b;
+}
+#nav.on {
+  display: grid;
+}
+#nav button {
+  height: 58px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  font:
+    15px/17px FellSC,
+    Fell,
+    serif;
+  color: #b8925c;
+}
+#nav svg {
+  width: 25px;
+  height: 25px;
+}
+#nav .on {
+  color: #ffd58c;
+  background: radial-gradient(60% 90% at 50% 100%, #d98a3038, #0000);
+}
+body.kb #nav {
+  display: none;
+}
+/* scrivania */
+.tav {
+  background-size: cover;
+  background-position: 50% 0;
+}
+#mon,
+#opt {
+  padding-bottom: 0;
+}
+#mon .sc,
+#opt .sc {
+  padding: 2px 0 calc(var(--sab) + 20px);
+}
+#mon .in,
+#opt .in {
+  padding: 34px 28px 44px;
+}
+#mt {
+  font-size: 42px;
+  line-height: 46px;
+  text-align: center;
+  font-family: Got;
+  font-weight: 700;
+}
+#mt::first-letter {
+  color: var(--rosso);
+}
+.med {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 4px;
+  color: #6b431c;
+  display: block;
+}
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  padding: 14px 0 0;
+}
+.cal u {
+  text-decoration: none;
+  text-align: center;
+  color: var(--ink2);
+  font: 15px/18px FellSC;
+}
+.cal button,
+.cal i {
+  height: 42px;
+  font: 20px/1 Fell;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.cal .s {
+  color: #f3dcae;
+  background: radial-gradient(120% 120% at 30% 20%, #5a3216, #2c1407);
+  border-radius: 46% 54% 49% 51%/52% 47% 53% 48%;
+  box-shadow: 0 0 3px #2c140799;
+}
+.cal .s:nth-child(3n) {
+  border-radius: 52% 48% 55% 45%/47% 53% 46% 54%;
+}
+.cal .n {
+  color: var(--rosso);
+}
+.cal .n {
+  color: #5e0a07;
+}
+.cal .n::before,
+.cal .n::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 48%;
+  height: 2.5px;
+  background: #a81c12;
+  rotate: 43deg;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.cal .n::after {
+  rotate: -39deg;
+  height: 2px;
+}
+.cal .o {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px #6b431c;
+  border-radius: 50%;
+}
+.cal .v {
+  color: #8f6b40;
+}
+.tot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0 14px;
+  font-style: italic;
+  color: var(--ink2);
+}
+.tot b {
+  font-weight: 400;
+  color: var(--rosso);
+}
+.gio {
+  border-top: 1px solid #7a4f2499;
+}
+.gio button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 0 13px;
+  border-bottom: 1px solid #7a4f2466;
+}
+.gio .h {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 21px;
+  line-height: 26px;
+}
+.gio .h small {
+  color: var(--ink2);
+  font: italic 16px/26px Fell;
+  flex: none;
+}
+.gio p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: #43260f;
+}
+.gio .no {
+  color: var(--rosso);
+  font-style: italic;
+}
+/* pagina */
+#page {
+  padding-bottom: var(--nav);
+}
+.ogg {
+  position: relative;
+  flex: none;
+  height: calc(var(--sat) + 158px);
+  pointer-events: none;
+}
+.ogg .cand {
+  position: absolute;
+  left: max(2px, calc(50% - 390px));
+  bottom: -34px;
+  width: 164px;
+  aspect-ratio: 3.2/3.6;
+  background-size: 100% 100%;
+}
+.ogg .cand::before {
+  content: "";
+  position: absolute;
+  inset: -70% -110%;
+  background: radial-gradient(closest-side, #ff9d405c, #ff8b2a1f 45%, #0000 80%);
+  animation: trem 5s infinite;
+}
+.ogg .cand::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 4%;
+  top: 62%;
+  height: 42%;
+  background: radial-gradient(closest-side, #000c, #0000);
+  z-index: -1;
+}
+.ogg .pen {
+  position: absolute;
+  right: max(-18px, calc(50% - 400px));
+  bottom: -30px;
+  width: 196px;
+  aspect-ratio: 3.4/4.4;
+  background-size: 100% 100%;
+  z-index: 4;
+}
+#page .top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+.fo {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  justify-content: center;
+  margin-top: -22px;
+  position: relative;
+  z-index: 2;
+  padding-bottom: 4px;
+}
+.fo .fog {
+  display: flex;
+}
+.fo .in {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: calc(3cqw + 14px) 0 calc(3cqw + 10px);
+}
+.riga {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+}
+#dt {
+  flex: 1;
+  font: 700 27px/31px Got;
+  text-align: center;
+  padding-top: 2px;
+}
+#dt::first-letter {
+  color: var(--rosso);
+}
+.riga .ic {
+  color: var(--ink2);
+  width: 42px;
+}
+.riga .ic svg {
+  filter: none;
+  width: 24px;
+  height: 24px;
+}
+.anni {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  margin: 4px 24px 0;
+  border-bottom: 1px solid #7a4f2499;
+  align-items: flex-end;
+}
+.anni button {
+  height: 38px;
+  padding: 0 8px;
+  font-size: 20px;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+  max-width: 100%;
+}
+.anni button.on {
+  color: var(--rosso);
+  box-shadow: inset 0 -3px var(--rosso);
+}
+.anni button.an {
+  flex: 1;
+  text-align: left;
+  font: italic 17px/20px Fell;
+}
+.anni button.an b {
+  font: 20px/20px Fell;
+  margin-right: 8px;
+  color: var(--ink);
+}
+#tx {
+  flex: 1;
+  resize: none;
+  padding: 14px 28px 24px;
+  font-size: var(--testo);
+  line-height: 1.5;
+  color: var(--ink);
+  caret-color: var(--rosso);
+  user-select: text;
+  -webkit-user-select: text;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+#tx::-webkit-scrollbar {
+  display: none;
+}
+#tx:focus-visible,
+.f:focus-visible,
+#q:focus-visible {
+  outline: 0;
+}
+#tx::placeholder {
+  color: #7a5630;
+  font-style: italic;
+}
+.salt #tx::placeholder {
+  color: var(--rosso);
+}
+.pie {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 28px;
+  padding: 6px 0 4px;
+  font: italic 16px/20px Fell;
+  color: var(--ink2);
+  border-top: 1px solid #7a4f2466;
+  min-height: 30px;
+}
+.f2 {
+  display: none !important;
+}
+.pie #sv {
+  text-align: right;
+}
+.pie span {
+  flex: 1;
+}
+#rl {
+  flex: none;
+  font: 19px/24px FellSC;
+  color: var(--rosso);
+  padding: 8px 14px;
+  margin: -8px 0;
+  min-height: 40px;
+}
+#cor {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 28px 24px;
+  scrollbar-width: none;
+}
+#cor::-webkit-scrollbar {
+  display: none;
+}
+.ril #cor {
+  display: block;
+}
+.ril #tx {
+  display: none;
+}
+#cor h2 {
+  font: 400 23px/28px FellSC;
+  color: var(--rosso);
+  text-align: center;
+  margin-bottom: 6px;
+}
+#cor article {
+  padding: 12px 0 14px;
+  border-top: 1px solid #7a4f2455;
+}
+#cor small {
+  font: 15px/18px FellSC;
+  color: var(--ink2);
+}
+#cor .fr {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: var(--testo)/1.4 Fell;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#cor s {
+  color: var(--rosso);
+  text-decoration: underline wavy 1px;
+  text-underline-offset: 4px;
+}
+#cor b {
+  font-weight: 400;
+  background: #6d451f2e;
+  border-radius: 2px;
+}
+#cor .mo {
+  font: italic 17px/22px Fell;
+  color: var(--ink2);
+  margin: 4px 0 8px;
+}
+#cor .sg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#cor .sg button {
+  min-height: 44px;
+  padding: 6px 14px 8px;
+  font: 19px/24px Fell;
+  color: var(--ink);
+  border: 1px solid #6d451f88;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+#cor .sg .si {
+  background: #5a34142b;
+  border-color: #6d451f;
+}
+#cor .ok .fr {
+  opacity: 0.7;
+}
+#cor .ok .sg button {
+  min-height: 40px;
+  font-size: 17px;
+  border-color: #6d451f55;
+  margin-top: 6px;
+}
+body.kb #page {
+  padding-bottom: 0;
+}
+body.kb .ogg {
+  height: var(--sat);
+}
+body.kb .ogg > * {
+  display: none;
+}
+body.kb #page .top {
+  display: none;
+}
+body.kb .fo {
+  margin-top: 0;
+  padding: 0;
+}
+body.kb .anni {
+  display: none;
+}
+body.kb #lock {
+  justify-content: center;
+  padding-bottom: 0;
+}
+body.kb .fo .in {
+  padding: calc(3cqw + 4px) 0 calc(3cqw);
+}
+@media (min-width: 900px) {
+  #page.conf .fo {
+    gap: 14px;
+    padding: 0 24px 4px;
+  }
+  #page.conf .fog {
+    margin: 0;
+  }
+  #page.conf .f2 {
+    display: flex !important;
+  }
+  .ogg {
+    height: 150px;
+  }
+  #ac {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 34px 24px;
+    white-space: pre-wrap;
+    font-size: var(--testo);
+    line-height: 1.5;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  #ac b {
+    display: block;
+    font: 700 27px/31px Got;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .bl {
+    max-width: none;
+  }
+  .anno {
+    max-width: 430px;
+    margin: 0 auto -1px;
+    -webkit-mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000);
+    mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000);
+  }
+  .blo {
+    grid-template-columns: repeat(auto-fit, 430px);
+    justify-content: center;
+  }
+  .nave {
+    height: 62vh;
+    background-position: 50% 34%;
+  }
+}
+/* archivio */
+#find {
+  padding-bottom: var(--nav);
+  background-size: 130px auto;
+}
+#find::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 70% at 50% 45%, #0b0604a6, #070302f0);
+}
+.let {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 780px;
+  margin: calc(var(--sat) + 6px) auto 0;
+  border-width: 38px;
+  border-style: solid;
+  border-color: #0000;
+  border-image-slice: 120;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 8px 18px #000);
+}
+.vet {
+  position: absolute;
+  inset: -5px;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(120% 90% at 50% 35%, #2b1604, #140902 60%, #080300);
+  color: #ffc05c;
+  font:
+    16px/1.45 Cut,
+    monospace;
+  -webkit-text-stroke: 0.35px;
+  text-shadow: 0 0 7px #ff8c1a80;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.vet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, #ffe0a812, #ffe0a805 28%, #0000 29%), repeating-linear-gradient(#0000 0 2px, #0000002e 2px 3px);
+  box-shadow: inset 0 0 34px #000;
+}
+.vet .cap {
+  flex: none;
+  padding: 12px 14px 6px;
+  font-size: 14px;
+  color: #eaa444;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+.vet .rq {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin: 0 14px;
+  border-bottom: 1px solid #a8661a;
+  gap: 8px;
+  font-size: 19px;
+}
+#q {
+  flex: 1;
+  height: 44px;
+  font:
+    19px Cut,
+    monospace;
+  color: #ffd083;
+  caret-color: #ffd083;
+  text-shadow: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#q.lun {
+  font-size: 16px;
+}
+#q::placeholder {
+  color: #a9702a;
+}
+#q::-webkit-search-cancel-button {
+  display: none;
+}
+#res {
+  padding: 10px 14px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #7a4a12 #0000;
+}
+#res > p {
+  color: #eaa444;
+  margin-bottom: 8px;
+}
+#res .ris {
+  font-size: 18px;
+  line-height: 1.4;
+  color: #ffdc9c;
+  margin-bottom: 6px;
+}
+#res .nota {
+  font-size: 14px;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+#res .es0 {
+  margin: 18px 0 4px;
+}
+#res .es {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 11px 0;
+  border-top: 1px dashed #7a4a12;
+  color: #ffd083;
+}
+#res .nome {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px dashed #7a4a12;
+  color: #ffd083;
+}
+#res .nome i {
+  height: 9px;
+  margin-left: auto;
+  background: linear-gradient(90deg, #c97a1c, #ffc566);
+}
+#res .nome span:last-child {
+  width: 34px;
+  text-align: right;
+}
+#res .r {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 0 12px;
+  border-top: 1px dashed #7a4a12;
+  overflow-wrap: anywhere;
+  color: #f7b14c;
+}
+#res .r b {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 400;
+  color: #ffd083;
+}
+#res .r b span + span {
+  color: #d8953c;
+  font-size: 14px;
+  line-height: 23px;
+  flex: none;
+}
+#res mark {
+  background: #ffb648;
+  color: #1a0b01;
+  text-shadow: none;
+  padding: 0 2px;
+}
+.ist {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  margin: 0 0 12px;
+}
+.ist button,
+.ist span {
+  height: 58px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: #dc9c42;
+}
+.gr .ist button,
+.gr .ist span {
+  height: 104px;
+}
+.ist i {
+  width: 100%;
+  background: linear-gradient(#ffc566, #c97a1c);
+  box-shadow: 0 0 6px #ff8c1a55;
+  min-height: 2px;
+}
+.ist .on {
+  color: #1a0b01;
+  background: #ffb648;
+}
+.ist h3 {
+  grid-column: 1/-1;
+  font: 400 14px/18px Cut;
+  color: #eaa444;
+}
+#cas {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(31%, 150px);
+  justify-content: center;
+  padding: 4px 6px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#cas button {
+  aspect-ratio: 1.2/0.853;
+  background-size: 100% 100%;
+  position: relative;
+}
+#cas span {
+  position: absolute;
+  left: 19.5%;
+  right: 19.5%;
+  top: 24%;
+  height: 31%;
+  display: grid;
+  place-items: center;
+  font: 19px/1 Fell;
+  color: #2a1508;
+  background: linear-gradient(90deg, #a57a3f, #c79d5e 35%, #b98d4e 75%, #96703a);
+}
+#cas .on span {
+  top: 52%;
+  background: linear-gradient(90deg, #c79a5a, #efd09a 35%, #e2bd80 75%, #b98a4c);
+}
+body.kb #find {
+  padding-bottom: 0;
+}
+body.kb #cas {
+  display: none;
+}
+/* impostazioni */
+#opt h1 {
+  font-size: 34px;
+  line-height: 38px;
+  text-align: center;
+  font-family: Got;
+}
+#opt h1::first-letter {
+  color: var(--rosso);
+}
+#opt h2 {
+  font: 400 23px/28px FellSC;
+  margin: 22px 0 6px;
+  color: var(--rosso);
+}
+#opt .g {
+  display: grid;
+  gap: 9px;
+}
+#opt p {
+  margin-bottom: 10px;
+  color: #43260f;
+}
+#opt .cre {
+  font-size: 15px;
+  line-height: 20px;
+  margin: 26px 0 0;
+  color: var(--ink2);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+
+.fog .seg .b.on {
+  background: #3a1d0b;
+  color: #f3dcae;
+}
+#modal {
+  position: absolute;
+  inset: 0;
+  background: #050201c9;
+  display: none;
+  place-items: center;
+  padding: 16px;
+  z-index: 20;
+}
+#modal.on {
+  display: grid;
+}
+#modal .fog {
+  max-width: 370px;
+}
+#modal form {
+  display: grid;
+  gap: 10px;
+  max-height: 78vh;
+  overflow-y: auto;
+  padding: 30px 28px 32px;
+}
+#modal h2 {
+  font: 700 28px/32px Got;
+  text-align: center;
+}
+#modal h2::first-letter {
+  color: var(--rosso);
+}
+#modal p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 350px) {
+  #mon .in,
+  #opt .in {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .dor .n {
+    font-size: 12px;
+  }
+  .anno small {
+    font-size: 12px;
+  }
+  .anno .px {
+    font-size: 27px;
+    line-height: 26px;
+  }
+  #dt {
+    font-size: 22px;
+  }
+}
+@media (max-height: 620px) {
+  .ogg {
+    height: calc(var(--sat) + 112px);
+  }
+  .ogg .pen {
+    width: 150px;
+  }
+  .ogg .cand {
+    width: 124px;
+  }
+}
+</style></head><body>
+<div id="app"><section id="lock" class="scr on a-porta">
+<form id="lf" autocomplete="on"><h1 class="got">Diario</h1><p id="msg"></p><input type="text" name="username" autocomplete="username" value="Diario" hidden>
+<input class="f" id="pw" name="password" type="password" autocomplete="current-password" placeholder="Codice" aria-label="Codice"><input class="f" id="pw2" name="password2" type="password" autocomplete="new-password" placeholder="Ripeti il codice" aria-label="Ripeti il codice" hidden>
+<button class="b" id="go">Apri</button><button class="b s" id="have" type="button" hidden>Ho già un backup</button></form></section>
+<section id="lib" class="scr"><div class="top"><span class="sp"></span><button class="ic" id="io" aria-label="Backup e impostazioni"><em class="a-sigillo"></em></button></div><div class="sc" id="sca"><div class="nave a-nave"><button class="ieri" id="ieri"></button><button class="b" id="oggi">Scrivi oggi</button></div><div id="sc2"></div></div><div class="ombra"></div></section>
+<section id="mon" class="scr tav a-tavolo"><div class="top"><button class="ic" id="mb" aria-label="Biblioteca"></button><span class="sp"></span><button class="ic" id="mp" aria-label="Mese prima"></button><button class="ic" id="mn" aria-label="Mese dopo"></button></div><div class="sc" id="ms"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><span id="me"></span><h1 id="mt"></h1><div class="cal" id="gr"></div><div class="tot" id="cnt"></div><div class="gio" id="gio"></div></div></div></div></section>
+<section id="page" class="scr tav a-tavolo"><div class="ogg"><i class="cand a-candela"></i><i class="pen a-penna"></i></div><div class="top"><button class="ic" id="pb" aria-label="Indietro"></button></div>
+<div class="fo"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><div class="riga"><button class="ic" id="pv" aria-label="Giorno prima"></button><h1 id="dt"></h1><button class="ic" id="nx" aria-label="Giorno dopo"></button></div><div class="anni" id="anni"></div><textarea id="tx" aria-label="Testo del giorno" autocapitalize="sentences" spellcheck="true"></textarea><div id="cor"></div><div class="pie"><span id="wc"></span><button id="rl">Rileggi</button><span id="sv"></span></div></div></div>
+<div class="fog f2"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><div id="ac"></div></div></div></div></section>
+<section id="find" class="scr a-cass_chiuso"><div class="let a-vetro"><div class="vet"><div class="cap"><span>ARCHIVIO</span><span id="cap2"></span></div><label class="rq"><span>&gt;</span><input id="q" type="search" placeholder="parola o domanda" aria-label="Cerca" autocomplete="off" autocapitalize="off"></label><div class="sc" id="res"></div></div></div><div id="cas"></div></section>
+<section id="opt" class="scr tav a-tavolo"><div class="top"><button class="ic" id="ob" aria-label="Biblioteca"></button></div><div class="sc" id="osc"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><h1>Backup e impostazioni</h1><div id="os"></div></div></div></div></section>
+<nav id="nav"><button id="nl">Biblioteca</button><button id="ns">Scrivania</button><button id="ic">Archivio</button></nav>
+<div id="modal"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><form class="in"></form></div></div></div>
+<script>
+/* emblemi di game-icons.net, CC BY 3.0 */
+const SEGNI={"ouroboros":"<path fill=\"currentColor\" d=\"M365.8 22.43c-10.6.2-22.6 2.5-36.5 7.6c-51.7-7.9-149.3 1.1-219.4 67.5C91.73 113 75.93 132 63.51 154.1C5.036 258.4 43.62 394.3 150.4 457.6C257 520.8 390.1 487.3 448.5 383c48.1-85.5 30.6-192.7-36.4-263.2c-7.9-3.5-16.1-6.1-24.4-5.9c1.7 1.4 3.1 2.7 4.7 4.1l-12.6 13.9c-2.3-2.2-5-4.6-7.2-6.3c-1.3 4.3-1.6 10.1-.2 17.3c42.4 51.9 55 135.2 23.8 191.2c-38.7 69.3-128.2 93.7-197.5 52.3c-69.4-41.3-85.6-127.1-46.9-196.4c23.7-42.5 68.2-66.4 112.1-66.2c10.4 0 20.8 1.4 30.8 4.3c-3.9-12.9-6-24.2-8.1-36.77l6.2-3.1c9.4-4.7 17.7-11.6 25.2-20.5l-5.6-.7l2.4-18.6c4.1.51 8.1 1.1 12.2 1.7l-1.1 6.9c5.2 3.14 10.6 6.44 16 9.7c-9.4 14.3-20.7 26.4-34.4 34.67c2.7 14 7.5 30.6 15.4 46.5c14.2 26.1 32.9 50.5 59.1 53.9c-14-17.6-22.8-34.6-26.8-50c-4.5-17.3-3.1-33.2 6.1-44.3c6.8-8.27 17.5-12.37 29.7-12.07c4.1.1 8.3.6 12.7 1.6c16.5 3.97 35.5 14.47 56.8 32.47c8.2-10.5 9.8-23 7.6-37.07c-31.5-9.2-45.4-70.8-102.3-70m2.9 16.4c4.4.1 9.4 1.2 14.4 3.3c13 5.4 21.5 15.8 18.9 23.1s-15.3 8.8-28.4 3.3s-21.6-15.8-19-23.1c1.5-4.1 6.2-6.4 12.3-6.6zm-73.4 8l-.7 18.7c-6-.36-12.1-.6-18.1-.3l-.5-18.6c6.4-.27 12.9-.1 19.3.2m-38.6 1l1.8 18.6c-6.3.78-12.2 1.29-17.6 2.5l-3.5-18.4c6.9-.99 12.8-2.16 19.3-2.6zm-38 7.29l4.6 17.81c-6.1 1.64-11 3.3-16.9 5.4l-6.5-17.5c7.9-2.65 11.8-4.19 18.8-5.71m-36.9 13.31l8.2 16.8c-5.5 2.62-11.4 5.72-16 8.4l-9.3-16.2c5.8-3.17 11.9-6.32 17.1-9M159 103.3c-5.4 3.9-9.3 7-14 10.9L132.9 100c5-4.5 10.9-8.79 15.4-12.27c3.2 5.27 7.1 10.45 10.7 15.57m-40.4 10l13.3 13.1c-4.2 4.5-8.6 9.2-11.9 13.3l-14.5-11.9c4.2-5.2 9.2-10.6 13.1-14.5m287.7 18.4c4.4 4.9 9.1 10.3 12.6 14.9L404.1 158c-3.7-4.8-8-9.7-11.6-13.6zM93.76 143.4L109.1 154c-3.4 5.1-6.7 10.6-9.41 15.1l-16.25-9.2c3.29-5.7 6.87-11.8 10.32-16.5m336.34 19.2c3.6 5.6 7.1 11.9 9.6 17.1l-16.6 8.4c-3-5.8-5.6-10.4-8.8-15.5zM74.6 177.3l16.99 7.8c-2.53 5.7-4.93 11.7-6.66 16.5l-17.6-6.2c1.65-6.4 3.64-12.6 7.27-18.1m373 20.3l.1.1v.1c2.2 6.1 4.4 12.3 5.9 18.6l-18 4.7c-1.8-5.9-3.6-11.9-5.5-16.9c5.9-2 11.7-4.3 17.5-6.6M61.67 214l18.08 4.7c-1.45 6-2.71 12.3-3.6 17.5l-18.42-3.1c1.24-6.7 2.44-13.7 3.94-19.1m396.03 21.5c.6 6.7 1.6 13.6 2 19.6l-18.6 1c-.3-5.8-1.1-11.6-1.8-17.4c5.6-1.2 12.4-2.2 18.4-3.2M55.52 252.7l18.41 1c-.51 6 0 11.9 0 17.9l-18.67.7c-.15-6.8 0-13.8.26-19.6m385.68 21.1l18.7 1c-.4 7.4-.9 12.7-1.8 19.5l-18.5-2.5c.9-6 1.3-12 1.6-18m-362.73 33l-18.19 4.3c-1.51-6.3-2.45-12.8-3.32-19.2l18.52-2.5c.47 5.7 1.81 12.4 2.99 17.4m357.83 2.3l18.2 4.3c-1.4 6.4-3.2 12.5-5.2 18.7v.1l-.1.1c-5.9-2.1-11.8-4-17.7-5.9v-.2c1.9-5.6 3.6-11.3 4.8-17.1M83.39 323.8c2.16 6.2 4.23 11.1 6.62 16.5l-16.94 7.8c-2.96-5.8-5.04-12-7.17-18.2c5.61-2 12.5-4.2 17.49-6.1m341.71 19.3l17.2 7.3c-2.8 6.7-5.6 11.8-8.5 17.6l-16.4-8.9c2.9-5.2 5.5-11.2 7.7-16M98.28 355.9c3.22 5.2 6.52 10.7 9.82 14.8l-14.98 11.2c-4.1-5.6-8.23-11.6-11.13-16.4c4.67-3.5 10.88-6.7 16.29-9.6m310.02 18.5l15.5 10.4c-4.1 6.1-7.1 10.4-11.3 15.7L397.8 389c3.7-4.7 7.1-9.6 10.5-14.6m-288.9 10c4 4.5 8.3 8.7 12.6 12.8l-12.7 13.7c-4.8-4.5-9.8-9.6-13.8-13.8zm266.7 18l13.6 12.9c-5.1 5.2-9.3 9.4-14.2 13.6l-12.2-14.1c4.5-4.2 9.2-8.5 12.8-12.4m-240.5 6.2c4.7 3.6 9.6 7.1 14.7 10.4l-10.2 15.7c-5.5-3.5-10.6-7.3-15.8-11.2zm213.8 17.2l10.7 15.3c-5.4 3.8-11.3 7.6-16.3 10.5l-9.4-16.2c5.8-3.3 9.8-6 15-9.6m-183.6 2.4c5.2 3 10.6 5.6 16.1 8.1l-7.9 17c-5.8-2.8-11.6-5.6-17.3-8.7zm152.8 15.1l7.5 17.1c-6 2.8-12.2 4.9-18.5 6.9l-5.5-17.9c5.6-1.6 11.1-3.7 16.5-6.1m-120 .1c5.8 2.2 11.8 4.2 16.8 5.8l-5.2 18c-6.4-2.1-13-4.2-18.5-6.5c2.3-5.7 4.7-12 6.9-17.3m34 10c6 1.1 12.1 1.8 17.4 2.2l-1 18.7c-6.8-.9-13.8-1.4-19.8-2.5zm52.4.2l3.3 18.4c-6.6 1.6-12.6 2.3-19.7 2.3l-.9-18.6c5.8-.3 11.5-1.2 17.3-2.1\"/>","wolf-howl":"<path fill=\"currentColor\" d=\"M255.563 22.094c-126.81 0-229.594 102.784-229.594 229.594c0 25.4 4.132 49.846 11.75 72.687c40.154-24.203 76.02-41.17 107.56-52.03c-35.752 5.615-66.405 23.66-109.843 4c31.552-27.765 87.682-65.842 138.532-71.658c26.58-21.615 68.113-43.962 89.655-37.28c30.492-26.873 67.982-61.093 108.125-85.75c10.667 16.156 17.124 35.94 12.563 57.874c-80.37 20.205-61.692 148.928 13.468 67.44c6.348 13.064 9.41 26.665 9.095 41.436c-32.675 33.83-66.97 63.026-101.938 87.906c.466 23.99-5.605 52.915-19 84.813c-5.635 13.42-7.33 36.406 22.875 53.97c101.14-24.012 176.375-114.924 176.375-223.408c0-126.81-102.815-229.593-229.625-229.593zm3.312 164.375c-17.835 2.22-32.794 9.046-45.844 18.968c12.083-.036 25.612 2.882 37.5 6.156c6.208-6.698 10.236-18.52 8.345-25.125z\"/>","raven":"<path fill=\"currentColor\" d=\"M343.313 22.22c-57.33 0-61.26 36.153-91.125 54.874C154.782 42.52 133.115 221.496 169.844 330c-15.396 31.924-30.736 75.9-43.813 134.906c56.828 30.66 119.124 38.655 182.22 9.906c-6.2-37.715-14.18-68.858-21.97-95.375c25.025-12.63 59.594-14.573 86.5 14.407c.24-28.626-19.022-40.956-40.53-42.25l-22.03-47.313c42.606-45.056 74.38-100.18 57.905-157.06c-10.303-38.45 58.203-62.225 122.344-53.75c-24.523-21.164-55.99-30.482-85.845-33.876c-8.843-21.763-32.616-37.375-61.313-37.375zm10.968 21.936c9.808 0 17.783 7.944 17.783 17.75s-7.974 17.75-17.782 17.75s-17.75-7.943-17.75-17.75c0-9.806 7.945-17.75 17.75-17.75zm-58.092 274.25l16.28 34.938c-11.62 2.698-22.325 8.217-29.312 15.687c-3.298-10.84-6.498-20.903-9.47-30.28a500 500 0 0 0 22.502-20.344z\"/>","rose":"<path fill=\"currentColor\" d=\"M281.31 21.217L239.997 127.13l76.01 103.673l97.135-7.532l-3.1-79.284l-78.2-12.468l-1.61 41.535l29.11 7.568l-.766-14.1l18.662-1.012l2.15 39.635l-68.41-17.788l3.004-77.61l68.65 10.946l-2.456-86.044l-98.863-13.43zM243.63 66.39l-73.702 39.917L195.885 243.7l141.306 80.704l154.447-80.037l-11.252-142.205l-79.617-.988l.642 22.512l26.705 4.257l4.403 112.57l-125.436 9.727l-88.227-120.338l24.774-63.51zm-93.107 88.706q-4.488-.025-9.054.06c-9.456.174-19.425.853-29.44 1.594c9.427 13.32 18.694 26.165 30.157 35.938c7.894 6.73 16.835 12.308 28.075 16.056l-10.1-53.453q-4.775-.166-9.64-.194zm25.57 84.51c-14.278 5.27-27.16 13.25-39.437 23.55c-17.875 14.995-34.273 35.22-50.625 58.47c56.9 2.6 100.16-6.41 147.316-35.01l-54.223-30.966l-3.03-16.045zm270.854 48.968l-50.64 26.244c27.874 20.83 54.865 27.206 90.162 28.557c-8.76-21.213-22.617-39.484-39.523-54.8zm-189.853 4.895c-14.566 9.75-28.84 17.8-43.156 24.342c.37 10.843 2.813 19.703 6.968 26.47c-29.49 37.69-61.714 72.017-96.78 102.843c-17.584-1.215-24.577-19.137-17.845-37.344c-22.758 18.074-30.427 42.166-20 68.376a716 716 0 0 1-20.78 15.344h45.344c25.65-20.11 49.915-41.82 72.844-65.094c29.485 9.192 54.05-1.51 69.625-27.97c-14.975 8.052-31.217 5.627-37.438-6.686a803 803 0 0 0 28.156-34.125c7.25 1.21 15.586.57 24.72-2.03c-8.863-17.974-13.326-39.19-11.656-64.126zm18.133 17.065c1.205 25.213 10.463 44.01 24.648 60.12c17.914 20.346 44.73 35.942 73.625 50.814c7.79-33.575 9.555-62.664-2.05-93.77l-34.692 17.978z\"/>","scarab-beetle":"<path fill=\"currentColor\" d=\"M255.64 20.564c-18.21 0-34.547 4.813-45.64 11.864c-11.093 7.05-16.42 15.507-16.42 23.83s5.327 16.78 16.42 23.83c4.246 2.7 9.266 5.064 14.86 6.963c-18.992 7.308-36.196 21.29-50.29 40.516a155 155 0 0 0-7.086 10.58c27.327-12.653 57.74-18.988 88.16-18.988s60.834 6.335 88.16 18.987a155 155 0 0 0-7.083-10.58c-14.093-19.227-31.297-33.21-50.288-40.516c5.59-1.9 10.604-4.265 14.847-6.962c11.092-7.05 16.42-15.508 16.42-23.83s-5.328-16.78-16.42-23.83c-11.094-7.05-27.428-11.864-45.64-11.864m-84.148 11.653c-14.76 0-26.527 11.767-26.527 26.527s11.766 26.526 26.527 26.526c3.988 0 7.755-.866 11.133-2.41c-5.984-7.712-9.633-16.728-9.633-26.602c0-8.255 2.546-15.913 6.875-22.71a26.9 26.9 0 0 0-8.375-1.33zm168.317 0c-2.94 0-5.76.473-8.392 1.338c4.327 6.794 6.87 14.45 6.87 22.703c0 9.87-3.646 18.884-9.626 26.594a26.7 26.7 0 0 0 11.147 2.418c14.76 0 26.526-11.765 26.526-26.526c0-14.762-11.766-26.527-26.527-26.527zM55.882 59.94C65.88 72.384 68.966 83.954 69.27 95.1l-23.31-4.662c7.966 10.65 15.832 19.993 19.737 39.29c-1.247 13.16-.16 26.382 10.813 40.477c8.774 15.227 21.212 24.887 35.668 28.01c3.516.76 7.097 1.144 10.732 1.225a229 229 0 0 1 4.274-18.813c-4.017.263-7.717.043-11.06-.68c-8.51-1.838-15.56-6.452-21.786-16.29c-2.374-64.74 32.304-98.368-38.455-103.714zm398.763 0c-70.758 5.347-36.08 38.974-38.455 103.716c-6.223 9.837-13.275 14.45-21.784 16.29c-3.13.675-6.564.923-10.285.736a229 229 0 0 1 4.257 18.736c3.375-.117 6.703-.498 9.975-1.205c14.458-3.123 26.9-12.787 35.675-28.02c9.903-12.724 11.736-24.736 11.082-36.634c3.598-21.938 11.958-31.793 20.435-43.124l-24.307 4.86c.274-11.205 3.352-22.84 13.408-35.355zM246.3 138.57c-5.874.268-11.73.802-17.546 1.575l-11.818 221.15l-9.883-217.037a187 187 0 0 0-17.88 5.404l-12.54 156.96l-10.01-147.07a162 162 0 0 0-13.498 7.958c-8.625 22.59-13.586 48.43-13.586 75.914c0 45.584 13.632 86.665 35.03 115.86c19.236 26.244 44.27 42.713 71.73 45.775zm18.688 0v266.49c27.463-3.062 52.496-19.53 71.733-45.777c21.4-29.194 35.032-70.275 35.032-115.86c0-27.484-4.96-53.327-13.588-75.92a162 162 0 0 0-10.076-6.1l-9.885 145.218l-12.433-155.61c-5.88-2.25-11.9-4.2-18.026-5.848l-9.842 216.133l-11.79-220.633a203 203 0 0 0-21.124-2.092zm-149.965 94.875c-12.267.165-24.27 5.045-34.945 14.352c-18.264 12.002-23.48 30.757-27.514 50.053c-8.83 18.03-18.94 25.084-29.502 33.394l20.663 1.334c-4.696 11.77-12.1 22.087-25.74 29.102c66.8 23.892 47.66-39.01 75.872-101.184c7.814-6.52 15.24-8.725 23.252-8.332q.987.05 2 .162q-.159-4.425-.16-8.902c0-3.3.068-6.58.196-9.84c-.374-.026-.746-.068-1.12-.086a48 48 0 0 0-3.003-.053zm280.483 0q-1.5-.02-3.002.053c-.12.006-.24.02-.36.027c.128 3.28.198 6.578.198 9.9q-.002 4.443-.158 8.837c.413-.036.828-.078 1.236-.098c8.012-.393 15.44 1.813 23.254 8.334c28.212 62.173 9.072 125.074 75.87 101.182c-13.623-7.005-21.023-17.304-25.72-29.055l21.412-1.38c-11.116-8.748-21.734-16.1-30.882-36.335c-3.973-18.248-9.566-35.72-26.903-47.113c-10.674-9.307-22.676-14.187-34.944-14.352zM132.658 323.48c-6.552 2.768-12.427 6.333-17.465 10.9c-11.314 10.254-17.283 25.468-16.865 43.815c-2.052 12.72 6.9 23.624 20.096 36.11c6.604 19.126 4.433 31.314 2.834 44.707l19.83-17.422c3.51 14.572 1.746 25.057.39 36.408l21.74-19.102c6.978 8.756 13.45 18.564 18.73 29.776c24.01-71.664-54.898-77.61-62.612-128.137c1.83-4.977 4.675-8.925 8.41-12.31c3.18-2.883 7.234-5.365 12.1-7.426a206 206 0 0 1-7.188-17.32zm245.87.288a206 206 0 0 1-7.214 17.302c4.586 2.007 8.43 4.398 11.47 7.155c3.736 3.385 6.58 7.333 8.41 12.31c-7.715 50.528-86.623 56.473-62.614 128.137c5.195-11.027 11.54-20.693 18.39-29.338l21.24 18.664c-1.354-11.35-3.117-21.836.392-36.408l19.828 17.422c-1.567-13.12-3.68-25.08 2.44-43.54c13.87-12.974 23.452-24.17 21.333-37.283c.417-18.345-5.554-33.557-16.867-43.81c-4.868-4.414-10.522-7.885-16.81-10.612z\"/>","heraldic-sun":"<path fill=\"currentColor\" d=\"M256.6 20.4c24.7 54-45.4 65.3-41 125.6l-43.4-39.6l14.8 67.2l-65.8-23.7l39.5 56.3l-69.79 3.3l55.69 35.4c-55.37 26.2-75.96-35-126.21 10.5c54.04-24.7 65.33 45.4 125.61 41l-39.6 43.4l67.2-14.8l-23.7 65.8l56.3-39.5l3.3 69.7l35.4-55.6c26.2 55.6-35 75.6 10.5 126.6c-24.7-54 45.4-66 41-126l43.4 40l-14.8-67.6l65.8 23.7l-39.5-56.3l69.8-3.3l-55.7-35.4c55.4-26.2 76 35 126.2-10.5c-54 24.7-65.3-45.4-125.5-41l39.5-43.4l-67.2 14.8l23.7-65.8l-56.3 39.5l-3.3-69.8l-35.4 55.7c-26.2-55.4 35-76-10.5-126.2m-.6 134.1c56 0 101.5 45.5 101.5 101.5S312 357.5 256 357.5S154.5 312 154.5 256S200 154.5 256 154.5m0 20.8c-44.5 0-80.7 36.2-80.7 80.7s36.2 80.7 80.7 80.7s80.7-36.2 80.7-80.7s-36.2-80.7-80.7-80.7m-35.6 33.6c18.1-.3 35.6 12.3 35.6 29.6V295l-18.6-6.5s29.5-70.3-17.7-70.3c-18.6 0-30.8 9.5-30.8 9.5c7.9-13 19.8-18.6 31.5-18.8m-2.1 19.3c10.1-.1 19.9 4.6 22.9 17.2h-12.5c.3.7.5 1.5.5 2.3c0 4.6-5.7 8.3-12.8 8.3c-7 0-12.7-3.7-12.7-8.3c0-.8.2-1.6.5-2.3h-12.5c0-8.2 10.7-15.4 22.2-16.9zm75.4 0c13.1.1 26.6 8 26.6 17.2h-12.5c.3.7.5 1.5.5 2.3c0 4.6-5.7 8.3-12.7 8.3c-7.1 0-12.8-3.7-12.8-8.3c0-.8.2-1.6.5-2.3h-12.5c2.7-11.7 11.4-16.6 20.8-17.1zm-44.8 76.7c2.2 0 4.4.7 7.1 3c8.5-7.4 12.7 1.4 26.8 1.4c0 0-10.6 8.6-26.8 8.6s-26.8-8.6-26.8-8.6c9.7 0 14.7-4.2 19.7-4.4\"/>","lion":"<path fill=\"currentColor\" d=\"M123.885 20.447c-10.348.467-21.337 3.146-32.194 5.366l62.492 65.628l-21.645.188c-29.376.187-75.695 6.154-103.555 22.303l31.756 51.576l-40.625 21.098v56.577l46.54 26.32l-46.54 40.076v32.268c28.217-1.233 60.63.636 89.135-8.907l31.902-10.658l-21.828 25.586c-18.76 22-29.782 55.133-50.736 87.713c31.91-2.394 63.352-7.65 96.8-25.81l16.026-8.683l-9.746 77.124c26.333-12.19 52.103-28.923 71.178-49.055c22.683-23.94 35.713-50.49 33.36-72.71l-.074-.75c-18.488-12.687-32.26-31.173-39.236-54.18c-8.414-27.753-5.867-62.33 6.643-101.145c-26.406-4.04-46.536-14.637-57.307-30.11c-12.33-17.716-14.222-39.26-7.738-57.018s22.29-32.165 43.437-33.4c20.558-1.195 44.48 10.033 69.972 36.102c11.368 4.11 21.73 8.034 31.14 11.94c2.434-21.395-1.46-38.033-10.408-52.9c-8.41-13.975-23.217-26.43-41.1-38.582l4.27 42.888l-16.425-10.985C222.37 43.57 168.973 18.49 123.885 20.597l.002-.225zm100.387 77.997c-.436.008-.866 0-1.29 0h-.002c-13.54.785-22.545 9.105-26.937 21.135c-4.393 12.03-3.243 27.353 5.51 39.93c8.755 12.576 25.128 23.158 53.548 24.784l12.595.69l-4.344 11.827c-14.837 40.46-16.242 73.928-8.577 99.212c7.66 25.267 24.04 42.795 47.305 52.56h.037l108.59 38.474c5.65-11.9 11.672-23.813 17.988-35.71a40.6 40.6 0 0 1-16.32 3.41c-22.52 0-40.78-18.262-40.78-40.782c0-22.518 18.26-40.78 40.78-40.78c20.66 0 37.697 15.373 40.373 35.3c10.666-18.062 21.885-36 33.48-53.683l-103.224-52.377l-4.746-5.732c-3.93-13.556-11.515-23.32-26.39-33.324c-14.876-10.002-37.034-19.57-67.784-30.623l-2.08-.767l-1.53-1.607c-23.283-24.532-42.7-32.278-56.202-32.024zm119.04 89.93c8.272 0 14.657 6.387 14.657 14.657c0 8.274-6.387 14.688-14.658 14.688c-8.27 0-14.687-6.414-14.687-14.687c0-8.27 6.416-14.655 14.687-14.655z\"/>","wheat":"<path fill=\"currentColor\" d=\"M98.344 16.688C79.692 43.785 68.498 69.01 65.5 89.56l23.938 39.157l28.624-33.47c.868-21.213-5.49-48.677-19.718-78.563zM472.5 19.625C444.04 36.055 423.112 54 411.562 71.25l4.75 45.688L456.563 99c9.89-18.777 15.938-46.29 15.938-79.375zm-91.75 27.28c-10.153 21.036-16.8 40.84-20.156 58.314l18.375 57.686l19.78-34.25l-6.5-62.22h.03a277 277 0 0 0-11.53-19.53zM27.25 80.782c-.125 23.364 2.393 44.102 6.875 61.314L75.5 186.25l3.125-39.406L46 93.47l.03-.032a280 280 0 0 0-18.78-12.657zm132.844 10.532c-8.415 3.504-16.29 7.213-23.594 11.094l-39.25 45.97l-3.094 39.374l50.438-39.094c6.712-15.904 12.09-35.263 15.5-57.344m177.22 21.626c-24.024 58.09-16.16 97.86 7.873 108.5l21.157-36.625l-19.594-61.438a274 274 0 0 0-9.438-10.438zm146.03.218c-4.55-.028-8.97.084-13.28.28L414.935 138l-19.78 34.28l62.343-13.655c12.897-11.47 26.09-26.626 38.656-45.094c-4.358-.216-8.64-.348-12.812-.374zm-226.094 8.72c-23.24 23.238-38.832 46.003-45.53 65.655l16.436 42.907l34.22-27.75c4.695-20.704 3.436-48.856-5.126-80.812M16.406 159.06c3.28 62.77 27.482 95.31 53.75 94.594l3.344-42.22l-44.063-47a279 279 0 0 0-13.03-5.374zm143.22 11.375a272 272 0 0 0-18.5 4.563l-48.97 37.938l-3.312 41.75c26.492 7.51 57.16-20.567 70.78-84.25zm16.06 1.563c-4.36 22.935-5.65 43.762-4.374 61.5l32.688 51l10.22-38.188l-22.407-58.437h.03a277 277 0 0 0-16.155-15.875zm267.408 8.938l-60.563 13.218l-20.936 36.25c20.682 18.195 60.438 6.035 100.125-45.625a275 275 0 0 0-18.626-3.843m-138.688 25.53c-8.912 1.92-17.304 4.16-25.187 6.657l-46.97 38.03l-10.22 38.19l56.69-29.283c9.493-14.424 18.323-32.49 25.686-53.593zm155.125 25.063c-25.85 20.324-44.046 41.06-53.03 59.782l11.22 44.532l37.28-23.47c7.126-19.99 9.236-48.088 4.53-80.843zm-123.342 8.595c-34.435 77.573-59.394 159.06-62.97 253.03h18.72c3.558-90.792 27.573-169.428 61.312-245.436l-17.063-7.595zm-185.375 6.906c-8.173 62.347 9.714 98.713 35.687 102.75l10.97-40.874l-34.814-54.25a279 279 0 0 0-11.844-7.625zm221.75 24.532c-7.053 22.243-10.817 42.77-11.657 60.532l26.406 54.594L402 349.967l-15.28-60.687h.06c-4.3-5.848-9.033-11.76-14.217-17.717zm-302.47 1.532c-8.664 74.584-8.13 147.835 12.188 220.062h19.44c-20.877-70.772-21.764-143.02-13.064-217.906l-18.562-2.156zm219.47 11.094c-6.613.16-12.953.54-19.032 1.125L215.5 313.78l-10.844 40.408c24.69 12.23 59.938-9.82 84.906-70zm206.718 36.937c-9.072.844-17.664 2.052-25.78 3.594l-51.156 32.217l-14.688 36.657l59.75-22.313c11.14-13.193 22.055-30.075 31.875-50.155zm-157.31 22c-15.528 60.938-2.096 99.19 23.217 106.28l15.72-39.28l-28.094-58.03c-3.43-3-7.053-5.985-10.844-8.97zM183.25 368.72c-12.674 41.233-22.26 82.547-26.844 124.436h18.813c4.507-39.722 13.69-79.23 25.905-118.97l-17.875-5.467zm270 26.655l-58 21.688l-15.563 38.875c23.056 15.098 60.673-2.606 92.625-59.407a273 273 0 0 0-19.062-1.155zM356.5 469.03c-1.874 7.713-3.185 15.757-3.656 24.126h18.687c.45-6.686 1.55-13.206 3.126-19.687l-18.156-4.44z\"/>","grapes":"<path fill=\"currentColor\" d=\"M277.28 18.094c2.42 33.67-.094 66.692-8.967 99.187a127 127 0 0 0-1.813-6.436c-9.355-30.034-29.53-55.765-61.313-75.313c-21.642-16.548-60.26-23.695-113.437-8.343c2.25 22.26 45.452 24.822 60.156 26.844C123.012 60.4 91.11 85.214 48.53 90.25c39.324 20.744 92.66 4.396 129.064-11.688c-1.873 17.715-13.69 29.033-24.53 59.594c47.832-11.062 70.85-37.418 72.155-62.562c11.173 12.212 18.763 25.81 23.436 40.812c3.505 11.25 5.34 23.392 5.594 36.344c3.873 4.97 6.9 10.635 8.813 16.78a52.6 52.6 0 0 1 17.437-6.155c6.107-14.92 12.983-27.09 20.53-36.156c14.88-17.87 30.967-24.548 53.5-20.19l.033-.155c32.603 22.698 24.114 60.97 12.25 89.375c21.587-6.676 33.4-19.928 33.437-42.97c17.947 11.77 25.423 31.093 30.563 52.064c7.22-21.503 5.772-44.784-12.782-64.844l43.345 16.5c-27.924-33.363-54.318-68.923-105.28-68.688c-26.457-4.45-49.91 4.967-67.376 24.563c7.41-31.25 9.436-62.938 7.28-94.78zM212.53 150.97c-19.002 0-34.218 15.184-34.218 34.186c0 6.81 1.963 13.127 5.344 18.438a52.6 52.6 0 0 1 11.344-1.25c13.056 0 25.03 4.807 34.28 12.72c10.44-5.836 17.44-17.008 17.44-29.908c0-19.002-15.186-34.187-34.19-34.187zm-58.405 18.686c-19.003 0-34.22 15.185-34.22 34.188c0 15.977 10.75 29.295 25.47 33.125c4.004-10.795 11.44-19.943 20.97-26.126a52.43 52.43 0 0 1-4.626-40.344a35 35 0 0 0-7.595-.844zm134.906 11.688c-19.002 0-34.217 15.185-34.217 34.187c0 3.495.51 6.866 1.468 10.032a52.6 52.6 0 0 1 12.876-1.593c16.203 0 30.745 7.38 40.47 18.936c8.274-6.225 13.593-16.133 13.593-27.375c0-19-15.186-34.186-34.19-34.186zM195 221.03c-19.003 0-34.22 15.218-34.22 34.22S176 289.47 195 289.47s34.22-15.218 34.22-34.22s-15.217-34.22-34.22-34.22m147.156 7.032c-.594 0-1.195.002-1.78.032c-3.13 12.737-10.908 23.675-21.407 30.937a52.4 52.4 0 0 1 3.092 17.814c0 4.15-.523 8.182-1.437 12.062c5.863 4.74 13.34 7.563 21.53 7.563c19.004 0 34.22-15.218 34.22-34.22s-15.216-34.188-34.22-34.188zm-73 14.594c-8.17 0-15.644 2.82-21.5 7.53c.16 1.673.25 3.352.25 5.064c0 12.203-4.18 23.462-11.187 32.438c4.49 13.63 17.23 23.375 32.436 23.375a34.09 34.09 0 0 0 34.22-34.22c0-19.002-15.217-34.187-34.22-34.187zm-144.25 11.094c-19.003 0-34.187 15.216-34.187 34.22c0 11.956 6.024 22.397 15.218 28.5c4.38-20.14 20.305-36.045 40.437-40.44a52.3 52.3 0 0 1-4.188-17.624a34.2 34.2 0 0 0-17.28-4.656m32.72 39.72c-19.004 0-34.22 15.184-34.22 34.186a34.09 34.09 0 0 0 34.22 34.22c19 0 34.186-15.217 34.186-34.22c0-7.704-2.484-14.777-6.718-20.47a52.87 52.87 0 0 1-26.563-13.686c-.3-.008-.603-.03-.905-.03M222 300.686a52.5 52.5 0 0 1-15.78 6.25c2.737 6.375 4.28 13.366 4.28 20.72c0 10.833-3.3 20.933-8.938 29.343c6.227 6.618 15.09 10.72 24.97 10.72a34.09 34.09 0 0 0 34.218-34.22c0-1.527-.122-3.028-.313-4.5c-16.79-2.815-30.95-13.604-38.437-28.313m91.03 5.657c-7.686 11.375-19.688 19.607-33.592 22.375c5.016 12.622 17.287 21.467 31.78 21.467c19.003 0 34.22-15.185 34.22-34.187c0-.313-.024-.627-.032-.938c-1.075.066-2.16.094-3.25.094c-10.745 0-20.76-3.25-29.125-8.812zm-38 48.125a53.5 53.5 0 0 1-22.467 25.03c3.98 14.483 17.154 25 32.968 25c19.004 0 34.19-15.185 34.19-34.188c0-.71-.022-1.425-.064-2.125c-2.75.445-5.567.688-8.437.688c-13.967 0-26.708-5.495-36.19-14.406zm-86.31 15.936a52.6 52.6 0 0 1-19.626 8.875a34.5 34.5 0 0 0-1.28 9.25c0 19.004 15.184 34.19 34.186 34.19s34.22-15.186 34.22-34.19c0-1.006-.042-2.015-.126-3c-3.103.575-6.3.876-9.563.876c-14.775 0-28.19-6.147-37.81-16zm-61.282.625c-2.582 4.822-4.032 10.332-4.032 16.22c0 19.002 15.217 34.188 34.22 34.188c.992 0 1.966-.044 2.936-.125c-7.16-9.024-11.437-20.424-11.437-32.782c0-2.914.26-5.77.72-8.56a52.56 52.56 0 0 1-22.407-8.94zm122.968 38.72a53 53 0 0 1-4.28 7.813c10.19 8.923 16.945 21.68 17.968 35.968c17.506-.66 31.472-14.26 32.75-31.592c-3.65.802-7.43 1.25-11.313 1.25c-13.452 0-25.763-5.1-35.124-13.438zm-17.094 21.313c-8.777 6.49-19.612 10.343-31.312 10.343a52.4 52.4 0 0 1-18.844-3.5c-3.78 5.503-6 12.167-6 19.406c0 19.003 15.185 34.22 34.188 34.22a34.09 34.09 0 0 0 34.22-34.22c0-10.61-4.755-19.998-12.25-26.25z\"/>","owl":"<path fill=\"currentColor\" d=\"m70.574 17.27l-4.87 18.044c24.228 6.543 46.02 15.573 65.478 26.704c-21.276 15.76-35.307 42.705-35.307 73.314c0 13.593 2.77 26.463 7.707 37.955c-21.82 20.365-35.004 49.398-35.004 87.504c0 70.68 42.857 131.724 104.85 161.005l-30.71 70.36h20.376l27.594-63.216c3.01 1.077 6.05 2.09 9.13 3.02c3.56 2.76 7.186 5.25 10.868 7.487l-13.03 52.71h19.28l10.945-44.32c6.856 2.546 13.842 4.224 20.9 5.007v39.312h18.69V452.8c7.872-.906 15.65-2.936 23.255-6.056l11.212 45.412h19.25l-13.44-54.418c3.4-2.222 6.75-4.66 10.036-7.343a193 193 0 0 0 9.537-3.456l28.46 65.216h20.376l-31.8-72.863c59.226-30.165 99.74-89.782 99.74-158.502c0-37.114-12.51-65.62-33.32-85.897c5.383-11.896 8.435-25.327 8.435-39.56c0-30.5-13.928-57.36-35.073-73.144c19.638-11.334 41.452-20.41 65.396-26.876l-4.87-18.043c-26.26 7.092-50.213 17.245-71.75 30c-34.084-18.84-77.19-28.164-120.214-28.114c-40.908.048-81.73 8.575-114.655 25.448c-20.227-11.394-42.7-20.644-67.47-27.333zm182.133 21.4c36.446-.044 72.955 6.705 102.084 20.348c-45.112 31.892-77.918 76.2-97.15 127.79C238.314 134.672 205 88.95 157.073 56.388c27.807-11.744 61.69-17.68 95.635-17.722zm-83.605 68.373c19.4 0 35.33 15.923 35.33 35.32c0 19.4-15.93 35.324-35.33 35.324S133.77 161.76 133.77 142.36c0-19.398 15.932-35.32 35.332-35.32zm179.44 0c19.4 0 35.33 15.923 35.33 35.32c0 19.4-15.93 35.324-35.33 35.324c-19.402 0-35.333-15.923-35.333-35.323c0-19.398 15.93-35.32 35.33-35.32zm-110.378 80.69c4.052 10.347 7.523 21 10.424 31.913l9.03 33.964l9.03-33.964a289 289 0 0 1 10.405-31.72c14.39 21.47 37.346 35.386 63.236 35.386c14.44 0 27.964-4.346 39.608-11.896c-4.003 70.85-18.94 124.726-39.34 161.416c-23.964 43.104-54.35 62.274-83.537 61.836c-29.184-.438-59.806-20.672-83.803-64.074c-20.432-36.954-35.36-90.513-39.354-160.03C145.8 218.65 159.81 223.31 174.8 223.31c25.967 0 48.984-14 63.364-35.58zm-125.266 2.147c.433.61.864 1.22 1.31 1.816c2.165 81.335 18.39 144.056 42.653 187.942a209 209 0 0 0 11.538 18.55c-48.72-28.262-81.132-79.294-81.132-137.394c0-32.026 9.226-54.484 25.632-70.913zm288.282 1.428c15.53 16.296 24.226 38.38 24.226 69.486c0 56.37-30.516 106.083-76.828 134.804a206 206 0 0 0 8.315-13.682c24.163-43.46 40.328-106.15 42.628-188.473c.56-.707 1.122-1.41 1.66-2.135zM163.684 250.36c-3.753 6.263-6.096 14.53-6.096 23.24c0 20.065 12.095 35.915 26.82 35.915c12.53 0 23.354-11.585 26.21-27.465c-4.692 4.098-10.472 6.34-16.456 6.34c-15.98 0-29.423-16.616-30.478-38.03m185.912 2.477c-1.056 21.413-14.496 38.03-30.477 38.03c-5.985 0-11.763-2.242-16.458-6.34c2.858 15.88 13.68 27.466 26.21 27.466c14.726 0 26.21-15.85 26.21-35.916c0-8.71-1.732-16.977-5.484-23.24zm-68.73 28.97c-3.51 13.094-14.307 23.18-24.53 23.18c-9.984 0-20.61-10.057-23.943-22.507c-.813 3.397-1.752 7.03-1.752 10.796c0 19.225 11.59 34.41 25.698 34.41s25.697-15.185 25.697-34.41c0-3.986-.26-7.9-1.168-11.47zm35.04 66.706c-3.435 16.552-14.208 29.013-27.45 29.013c-8.24 0-15.752-4.6-21.024-12.146c.738 18.326 12.065 33.062 25.697 33.062c14.107 0 25.696-15.862 25.696-35.086c0-5.407-1.303-10.277-2.92-14.844zM200.27 349.86c-1.294 4.168-1.752 8.69-1.752 13.497c0 19.224 11.59 35.085 25.697 35.085c13.633 0 24.375-14.737 25.113-33.063c-5.272 7.545-12.784 12.146-21.025 12.146c-12.916 0-24.314-11.735-28.032-27.666z\"/>","skull-crossed-bones":"<path fill=\"currentColor\" d=\"M425.344 22.22c-9.027.085-18.7 5.826-24.344 19.405c-11.143 26.803-31.93 59.156-58.563 93.47a141.2 141.2 0 0 1 27.5 30.31c35.1-26.57 68.882-46.81 98.125-56.75c44.6-15.16 12.02-69.72-35.343-35.343c26.91-27.842 11.107-51.27-7.376-51.093zm-341.22.03c-18.5.378-37.604 23.962-16.343 49.875C31.523 38.635-.802 85.48 37.095 102.813c28.085 12.844 62.54 35.66 99.062 64.343c8.125-12.5 18.207-23.61 29.78-32.937c-26.782-35.743-48.44-69.835-61.78-98.47c-4.515-9.69-12.22-13.66-20.03-13.5zm169.5 99.688c-67.104 0-121.31 54.21-121.31 121.312c0 44.676 24.04 83.613 59.905 104.656v56.406h18.718v-47.468a120 120 0 0 0 16.093 4.78v42.688h18.69v-40.03a124 124 0 0 0 15.749 0v40.03h18.686v-42.687a121 121 0 0 0 16.094-4.78v47.467h18.688V347.97c35.92-21.03 60-60.003 60-104.72c0-67.105-54.208-121.313-121.313-121.313zm-66.874 88.218c19.88 0 36 16.12 36 36s-16.12 36-36 36s-36-16.12-36-36s16.12-36 36-36m133.563 0c19.878 0 36 16.12 36 36s-16.122 36-36 36c-19.88 0-36-16.12-36-36s16.12-36 36-36m-66.72 52.344l29.938 48.188h-59.874l29.938-48.188zm-107.28 70.563c-40.263 32.472-78.546 58.41-109.22 72.437c-37.896 17.334-5.57 64.146 30.688 30.656c-30.237 36.854 21.167 69.05 36.376 36.406c15.072-32.352 40.727-71.7 72.438-112.5a141 141 0 0 1-30.28-27zm213.156 1.718a141 141 0 0 1-27.908 24.69c31.846 39.39 56.82 76.862 69.438 107.217c17.203 41.383 71.774 9.722 31.72-31.718c47.363 34.376 79.94-20.185 35.342-35.345c-32.146-10.926-69.758-34.3-108.593-64.844z\"/>","stag-head":"<path fill=\"currentColor\" d=\"M76.465 73.324c-16.696 10.814-24.31 28.1-23.647 44.938c.664 16.837 8.676 33.327 21.393 46.06a74 74 0 0 0 3.962 3.66c-6.772 11.33-17.072 12.974-25.512 10.586c-4.85-1.372-8.708-4.328-10.676-7.86c-1.967-3.534-2.67-7.755.055-14.26l-17.24-7.22c-4.57 10.91-3.87 22.082.858 30.573c4.73 8.492 12.865 14.19 21.914 16.75c15.546 4.4 34.89-1.218 46.02-18.22a76.7 76.7 0 0 0 28.428 7.986c.676 11.475 4.846 22.184 11.634 31.79c-6.064 2.136-11.192 6.248-14.42 11.61c-8.616 14.312-2.927 35.32 17.545 49.546l10.665-15.348c-15.297-10.63-14.877-20.11-12.2-24.56c1.34-2.225 3.435-3.745 6.835-4.122c2.942-.325 7.056.338 12.09 3.4a119 119 0 0 0 9.318 6.222c16.108 9.698 35.805 16.807 57.666 20.578c-8.085 6.224-13.812 14.285-18.125 23.445c-32.812-8.59-64.65-.154-94.98 34.63c31.59 7.23 62.19 8.758 90.403-3.44l37.96 106.415c4.404 16.44 32.492 16.902 37.023 0l38.19-107.068c28.615 12.89 59.722 11.447 91.856 4.092c-30.527-35.005-62.578-43.322-95.61-34.457c-4.212-9.323-10.003-17.065-17.64-22.962c23.48-3.564 44.62-10.94 61.715-21.234a117 117 0 0 0 10.395-7.032c4.38-2.353 8.002-2.883 10.658-2.59c3.4.377 5.495 1.897 6.834 4.122c2.678 4.45 3.1 13.93-12.2 24.56l10.665 15.348c20.47-14.227 26.16-35.234 17.544-49.547c-3.177-5.278-8.2-9.34-14.14-11.5c6.82-9.616 11.017-20.34 11.708-31.832a76.7 76.7 0 0 0 28.547-7.608c11.174 16.657 30.315 22.136 45.726 17.776c9.05-2.56 17.186-8.258 21.916-16.75c4.73-8.49 5.426-19.663.857-30.573l-17.24 7.22c2.725 6.506 2.023 10.727.055 14.26c-1.967 3.533-5.827 6.49-10.677 7.86c-8.265 2.34-18.312.807-25.084-9.895a75 75 0 0 0 4.75-4.35c12.717-12.733 20.73-29.223 21.392-46.06c.664-16.838-6.95-34.124-23.646-44.938L429.85 89.01c11.61 7.52 15.573 17.276 15.13 28.515s-6.222 23.858-15.94 33.59c-14.804 14.823-37.444 23.673-64.16 12.772c6.135-3.766 11.356-9.778 14.567-17.617l-17.293-7.084c-2.673 6.526-6.154 9.016-10.043 10.123c-3.887 1.105-8.706.464-13.106-1.996c-8.8-4.92-15.577-15.34-8.467-31.55l-17.113-7.508c-9.727 22.175-1.276 43.15 13.22 53.326l-.064.072c15.934 13.58 32.233 20.995 47.748 23.71c-5.807 15.017-14.117 23.457-22.94 28.003c-9.28 4.783-19.567 5.284-28.773 2.78s-17.03-8.12-21.066-14.44c-4.037-6.32-5.028-12.746-.87-20.894l-16.65-8.495c-6.945 13.616-5.262 28.437 1.767 39.446c7.028 11.01 18.657 18.81 31.912 22.416a61 61 0 0 0 10.493 1.882c-19.513 8.518-43.958 13.754-70.484 13.754c-25.172 0-48.48-4.706-67.468-12.464a61 61 0 0 0 7.652-1.563c13.255-3.606 24.886-11.408 31.914-22.417c7.03-11.01 8.71-25.83 1.764-39.445l-16.646 8.494c4.157 8.15 3.166 14.573-.87 20.894s-11.86 11.936-21.066 14.44s-19.49 2.002-28.773-2.78c-9.087-4.684-17.627-13.502-23.452-29.378c15.617-2.462 32.07-9.685 48.17-23.15c15.274-9.814 24.522-31.367 14.51-54.192l-17.113 7.508c7.11 16.21.332 26.63-8.467 31.55c-4.4 2.46-9.217 3.1-13.105 1.995c-3.89-1.108-7.372-3.597-10.045-10.124l-17.293 7.084c3.182 7.77 8.34 13.746 14.404 17.517c-26.822 11.052-49.555 2.195-64.402-12.672c-9.72-9.732-15.5-22.35-15.942-33.59s3.523-20.996 15.133-28.515l-10.16-15.686z\"/>","bookshelf":"<path fill=\"currentColor\" d=\"M169 57v430h78V57zM25 105v190h46V105zm158 23h18v320h-18zm128.725 7.69l-45.276 8.124l61.825 344.497l45.276-8.124zM89 153v270h62V153zm281.502 28.68l-27.594 11.773l5.494 12.877l27.594-11.773zm12.56 29.433l-27.597 11.772l5.494 12.877l27.593-11.772l-5.492-12.877zm12.555 29.434l-27.594 11.77l99.674 233.628l27.594-11.773zM25 313v30h46v-30zm190 7h18v128h-18zM25 361v126h46V361zm64 80v46h62v-46z\"/>","quill-ink":"<path fill=\"currentColor\" d=\"M496.938 14.063c-95.14 3.496-172.297 24.08-231.282 55.812l-29.47 49.28l-4.967-28.093c-10.535 7.402-20.314 15.222-29.314 23.407l-14.687 45.06l-5.032-25.155c-40.65 45.507-60.41 99.864-58.938 155.906c47.273-93.667 132.404-172.727 211.97-221.155l9.717 15.97c-75.312 45.838-156.387 121.202-202.187 208.25h12.156c19.78-12.02 39.16-26.858 58.406-43.44l-30.28 1.595l54.218-23.094c46.875-43.637 93.465-94.974 143.313-138.28l-24.47-5.19l56.5-21.03c26.853-20.485 54.8-37.844 84.344-49.843zM59.53 312.03v30.408H194V312.03zm20.376 49.095L47.25 389.813L24.97 474.78l14.53 15.876h177.22l14.56-15.875L209 389.814l-30.906-28.688H79.906z\"/>","archive-research":"<path fill=\"currentColor\" d=\"M149.7 85.6c-1.2 0-2.5 0-3.7.1c-33.9.8-75.5 10.7-127.3 33.7v243.4c60.8-28.8 106.7-37.1 144.2-33.1c13.7 1.4 26.3 4.5 37.9 8.6l-45.1-78.8c-8.6 3.5-17.9 5.5-27.7 5.5c-40.21 0-73-32.8-73-73s32.79-73 73-73c40.2 0 73 32.8 73 73c0 24-11.7 45.3-29.7 58.7l57.3 100c6.2 3.2 12.1 6.7 17.9 10.2v-243c-23.2-17.7-50.2-30-86-32q-5.25-.3-10.8-.3m212 0c-3.7 0-7.4.1-10.9.3c-35.8 2-62.7 14.3-86 32v243c23.9-14.6 50.1-27.7 83.6-31.2c37.5-4 83.5 4.3 144.2 33.1V119.4c-51.7-23-93.3-32.9-127.2-33.7c-1.3 0-2.5-.1-3.7-.1M128 137c-30.48 0-55 24.5-55 55s24.52 55 55 55c30.5 0 55-24.5 55-55s-24.5-55-55-55m2.3 13.9h2.8C109 169.1 98.32 193 99.73 221.1c-26.06-38.8 1.27-69.4 30.57-70.2m13.1 196.5c-32 .3-71.8 9.8-124.7 36v42.5c60.8-28.8 106.7-37.1 144.2-33.1c18.6 2 34.9 6.9 49.8 13.3c-4.7 6.1-9.3 13.3-13.9 21.7h53.3l-36-62.7c-16.6-8.3-34.3-14.6-55.1-16.8c-5.6-.6-11.5-.9-17.6-.9m220.9 0c-4.8.1-9.4.4-13.9.9c-34 3.6-59.6 18-85.6 34.4v.3c-6.1-1.9-12.3-2.3-18.3-1.2l26.3 46H316c-6-8.2-11.8-15.4-17.7-21.6c15-6.5 31.4-11.4 50.1-13.4c37.5-4 83.5 4.3 144.2 33.1v-42.5c-53.1-26.3-93.1-35.9-125.2-36z\"/>","skeleton-key":"<path fill=\"currentColor\" d=\"M133.28 18.22c-21.24.154-43.79 7.987-63.56 23.03a32.5 32.5 0 0 0-8.47-1.906c-10.406-.905-21.097 3.164-28.125 11.812c-8.964 11.03-9.41 26.375-2.22 37.844c-19.66 41.305-13.464 86.867 16.157 110.938c22.238 18.072 52.514 20.727 82.376 9.187l5.03-1.938l4.22 3.407l46.562 37.812L201.844 228l-43.875-35.656l11.78-14.5l43.875 35.625l15.344-18.876l-43.876-35.656l11.78-14.5l43.876 35.656l16.563-20.375l-46.532-37.814l-4.218-3.437l.875-5.345c5.19-31.587-3.573-60.646-25.812-78.72c-13.53-10.994-30.48-16.316-48.344-16.186zm-2.25 25.468l43.845 13.874L139.562 101l-24.25-7.656l15.72-49.656zM57.876 57.78c.548-.016 1.107.013 1.656.064c2.637.243 5.25 1.265 7.5 3.093c6 4.876 6.876 13.408 2 19.407c-4.874 5.998-13.406 6.907-19.405 2.03c-6-4.875-6.876-13.406-2-19.405c2.666-3.282 6.41-5.068 10.25-5.19zm56.906 59.75l55.376 11.564l-32.72 40.25l-22.655-51.813zM91.22 123l12.468 22.156l-35.313 43.438l-22.53-40.063L91.218 123zm155.03 80l-21.97 27.03l125.157 101.69l-24.593 30.25l17.562 14.28l19.875-24.47l14.5 11.783l-19.874 24.468l13.25 10.783l-16.687 20.53l-38.126 44.47l14.187 12.156l32.595-38l19.25 8.03l22.906-28.188l14.5 11.782l-41.092 50.562l18.187 14.78l61.406-75.56l15.44 12.562l21.967-27.032z\"/>"};
+const $ = (s) => document.querySelector(s),
+  el = (t, p = {}, ...k) => {
+    const e = Object.assign(document.createElement(t), p);
+    e.append(...k);
+    return e;
+  };
+const GG = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'],
+  MM = [
+    'gennaio',
+    'febbraio',
+    'marzo',
+    'aprile',
+    'maggio',
+    'giugno',
+    'luglio',
+    'agosto',
+    'settembre',
+    'ottobre',
+    'novembre',
+    'dicembre',
+  ];
+const p2 = (n) => String(n).padStart(2, '0'),
+  iso = (d) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()),
+  day = (s) => {
+    const [a, b, c] = s.split('-').map(Number);
+    return new Date(a, b - 1, c, 12);
+  };
+const add = (s, n) => {
+    const d = day(s);
+    d.setDate(d.getDate() + n);
+    return iso(d);
+  },
+  diff = (a, b) => Math.round((day(b) - day(a)) / 864e5),
+  oggi = () => iso(new Date());
+const lungo = (s) => {
+    const d = day(s);
+    return `${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()]} ${d.getFullYear()}`;
+  },
+  corto = (s) => {
+    const d = day(s);
+    return `${d.getDate()} ${MM[d.getMonth()]}`;
+  };
+const b64 = (u) => {
+    let s = '';
+    for (const x of new Uint8Array(u)) s += String.fromCharCode(x);
+    return btoa(s);
+  },
+  un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const OGNI = 3,
+  BLOCCO = 3 * 60e3,
+  ITER = 600000;
+
+/* archivio: tutto cifrato; in chiaro solo date, orari di modifica e lunghezze.
+   Qui non c'e' interfaccia: le schermate usano testo(), scrivi(), metti(), mettiTanti(), inCoda(). */
+const DB = 'diario';
+let db;
+const apri = () =>
+  new Promise((ok, no) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => {
+      r.result.createObjectStore('meta');
+      r.result.createObjectStore('days');
+    };
+    r.onsuccess = () => {
+      const x = (db = r.result);
+      x.onclose = () => {
+        if (db === x) db = null;
+      };
+      x.onversionchange = () => {
+        x.close();
+        if (db === x) db = null;
+      };
+      ok(x);
+    };
+    r.onblocked = r.onerror = () => no(r.error || new Error('archivio occupato'));
+  });
+// st: nome di uno store (f lo riceve) oppure elenco di store (f riceve la transazione). O tutto o niente.
+// lim: su iPhone una transazione puo' restare appesa senza rispondere; passati lim ms si annulla (0 = aspetta sempre)
+const tx1 = (st, m, f, lim) =>
+  new Promise((ok, no) => {
+    const t = db.transaction(st, m);
+    let q, h;
+    const male = (e) => {
+      clearTimeout(h);
+      no(e);
+      try {
+        t.abort();
+      } catch {}
+    };
+    t.oncomplete = () => {
+      clearTimeout(h);
+      ok(q && q.result);
+    };
+    t.onerror = t.onabort = () => {
+      clearTimeout(h);
+      no(t.error || new Error('archivio'));
+    };
+    if (lim) h = setTimeout(() => male(new Error('archivio fermo')), lim);
+    try {
+      q = f(Array.isArray(st) ? t : t.objectStore(st));
+    } catch (e) {
+      male(e);
+    }
+  });
+// iOS puo' chiudere il collegamento mentre l'app e' in background: si riapre e si riprova una volta
+let fermo = false; // vero se un'altra finestra ha preso il diario: da qui non si scrive piu'
+const tx = async (st, m, f, lim = 8000) => {
+  if (fermo && m === 'readwrite') throw new Error('aperto altrove');
+  for (let i = 0; ; i++)
+    try {
+      if (!db) await apri();
+      return await tx1(st, m, f, lim);
+    } catch (e) {
+      if (i || e.name === 'QuotaExceededError') throw e;
+      try {
+        db?.close();
+      } catch {}
+      db = null;
+    }
+};
+const get = (k) => tx('meta', 'readonly', (s) => s.get(k)),
+  set = (k, v) => tx('meta', 'readwrite', (s) => s.put(v, k));
+
+/* cifratura: AES-GCM. "per" lega ogni dato al suo posto: una pagina spostata su un'altra data, o con l'orario cambiato, non si apre */
+const CR = crypto.subtle,
+  rb = (n) => crypto.getRandomValues(new Uint8Array(n)),
+  utf = (s) => new TextEncoder().encode(s);
+const giorno = (d, m) => `giorno/${d}/${m}`,
+  alg = (iv, per) => ({ name: 'AES-GCM', iv, additionalData: utf('diario/2/' + per) });
+const kek = async (c, salt, it) =>
+  CR.deriveKey(
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: it },
+    await CR.importKey('raw', utf(c.normalize('NFC')), 'PBKDF2', false, ['deriveKey']),
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  );
+const cifra = async (k, s, per) => {
+  const iv = rb(12);
+  return { iv: b64(iv), c: b64(await CR.encrypt(alg(iv, per), k, typeof s === 'string' ? utf(s) : s)) };
+};
+const raw = async (k, o, per) => CR.decrypt(alg(un64(o.iv), per), k, un64(o.c)),
+  chiaro = async (k, o, per) => new TextDecoder().decode(await raw(k, o, per));
+const impK = (r) => CR.importKey('raw', r, 'AES-GCM', true, ['encrypt', 'decrypt']);
+const avvolgi = async (k, cod) => {
+  const salt = rb(16);
+  return { salt: b64(salt), it: ITER, ...(await cifra(await kek(cod, salt, ITER), await CR.exportKey('raw', k), 'codice')) };
+};
+const svolgi = async (l, cod) => impK(await raw(await kek(cod, un64(l.salt), l.it), l, 'codice'));
+
+/* pagine in memoria: enc = cifrate come sul disco, txt = testo aggiornato subito, rotti = date che non si aprono */
+let key,
+  lock,
+  enc = new Map(),
+  txt = new Map(),
+  meta = {},
+  rotti = new Set();
+// L = [[data, testo, modificato]]. Scrive tutte le pagine e lo stato in una sola transazione
+async function mettiTanti(L) {
+  const k = key,
+    O = [];
+  for (const [d, t, m = Math.max(Date.now(), (enc.get(d)?.m || 0) + 1)] of L) {
+    if (t.trim()) O.push([d, { m, ...(await cifra(k, t, giorno(d, m))) }, t]);
+    else if (enc.has(d) && !enc.get(d).x) O.push([d, { m, x: 1 }]);
+  }
+  if (!O.length) return 0;
+  const s = { ...meta, dirty: true };
+  await tx(
+    ['days', 'meta'],
+    'readwrite',
+    (t) => {
+      for (const [d, o] of O) t.objectStore('days').put(o, d);
+      t.objectStore('meta').put(s, 'state');
+    },
+    O.length > 1 ? 0 : 8000,
+  );
+  meta = s;
+  for (const [d, o, t] of O) {
+    enc.set(d, o);
+    rotti.delete(d);
+    if (!attesa.has(d)) t === undefined ? txt.delete(d) : txt.set(d, t);
+  }
+  return O.length;
+}
+const metti = (d, t, m) => mettiTanti([[d, t, m]]);
+async function carica() {
+  enc = new Map();
+  txt = new Map();
+  rotti = new Set();
+  const [ks, vs] = await Promise.all([tx('days', 'readonly', (s) => s.getAllKeys()), tx('days', 'readonly', (s) => s.getAll())]);
+  await Promise.all(
+    ks.map(async (d, i) => {
+      enc.set(d, vs[i]);
+      if (!vs[i].x)
+        try {
+          txt.set(d, await chiaro(key, vs[i], giorno(d, vs[i].m)));
+        } catch {
+          rotti.add(d);
+        }
+    }),
+  );
+}
+// codice nuovo = chiave nuova: ricifra tutto e sostituisce in una sola transazione
+const cambiaChiave = (cod) =>
+  inCoda(async () => {
+    if (attesa.size) throw new Error('testi non salvati');
+    const P = [...txt].map(([d, t]) => [d, t, enc.get(d).m]),
+      k = await impK(rb(32)),
+      l = await avvolgi(k, cod),
+      D = [],
+      v = await get('voc'),
+      s = { ...meta, dirty: true };
+    for (const [d, t, m] of P) D.push([d, { m, ...(await cifra(k, t, giorno(d, m))) }]);
+    let voc;
+    if (v)
+      try {
+        voc = await cifra(k, await chiaro(key, v, 'parole'), 'parole');
+      } catch {}
+    try {
+      await tx(
+        ['days', 'meta'],
+        'readwrite',
+        (t) => {
+          const M = t.objectStore('meta');
+          for (const [d, o] of D) t.objectStore('days').put(o, d);
+          M.put(l, 'lock');
+          M.put(s, 'state');
+          voc ? M.put(voc, 'voc') : M.delete('voc');
+        },
+        0,
+      );
+    } catch (e) {
+      // collegamento caduto proprio alla fine: decide quello che c'e' davvero sul disco
+      if ((await get('lock'))?.c !== l.c) throw e;
+    }
+    key = k;
+    lock = l;
+    meta = s;
+    for (const [d, o] of D) enc.set(d, o);
+  });
+
+/* salvataggi: una sola fila. attesa = testi non ancora sul disco, tenuti finche' il salvataggio non riesce.
+   Le schermate non aspettano il disco: leggono txt, che e' gia' aggiornato */
+const attesa = new Map(),
+  testo = (d) => (attesa.has(d) ? attesa.get(d) : txt.get(d) || '');
+let coda = Promise.resolve(),
+  ritenta,
+  dopo = () => {}; // dopo(data, riuscito): avviso per le schermate
+const buono = (o) => !!o && Number.isFinite(o.m) && (!!o.x || (typeof o.iv === 'string' && typeof o.c === 'string'));
+const inCoda = (f) => {
+  const p = coda.then(f);
+  coda = p.catch(() => {});
+  return p;
+};
+function svuota() {
+  clearTimeout(ritenta);
+  return inCoda(async () => {
+    for (const [d, t] of [...attesa]) {
+      let ok = false;
+      try {
+        await metti(d, t);
+        if (attesa.get(d) === t) attesa.delete(d);
+        ok = true;
+      } catch {
+        clearTimeout(ritenta);
+        ritenta = setTimeout(svuota, 3000);
+      }
+      dopo(d, ok);
+    }
+  });
+}
+function scrivi(d, t) {
+  if (testo(d) !== t) {
+    attesa.set(d, t);
+    t.trim() ? txt.set(d, t) : txt.delete(d);
+  }
+  return attesa.size ? svuota() : coda;
+}
+
+
+/* finestra */
+let chiudi;
+function ask({ t, p, b = [['ok', 'Ok', 1]], f = [] }) {
+  chiudi?.(); // una domanda alla volta: quella di prima vale come annullata
+  return new Promise((ok) => {
+    const F = $('#modal form');
+    F.replaceChildren(
+      el('h2', { textContent: t }),
+      ...(p ? [el('p', { textContent: p })] : []),
+      ...f.map(([n, ph, ty = 'password'], i) =>
+        el('input', {
+          className: 'f',
+          name: n,
+          type: ty,
+          placeholder: ph,
+          autocomplete: n === 'cur' ? 'current-password' : 'new-password',
+          ariaLabel: ph,
+        }),
+      ),
+      ...b.map(([v, l, g]) =>
+        el('button', {
+          className: 'b' + (g ? ' g' : ''),
+          textContent: l,
+          value: v,
+          type: v === b[0][0] ? 'submit' : 'button',
+          onclick(e) {
+            e.preventDefault();
+            fine(v);
+          },
+        }),
+      ),
+    );
+    const fine = (v) => {
+      chiudi = null;
+      $('#modal').classList.remove('on');
+      ok({ v, ...Object.fromEntries([...F.querySelectorAll('input')].map((i) => [i.name, i.value])) });
+      F.replaceChildren();
+    };
+    chiudi = () => fine('no');
+    F.onsubmit = (e) => {
+      e.preventDefault();
+      fine(b[0][0]);
+    };
+    $('#modal').classList.add('on');
+    F.querySelector('input')?.focus();
+  });
+}
+
+/* schermate */
+let cur = oggi(),
+  mese = cur.slice(0, 7),
+  vista = 'lock',
+  da = 'lib';
+const primo = () => {
+  let m = oggi();
+  for (const d of txt.keys()) if (d < m) m = d;
+  return m;
+};
+const maiu = (s) => s[0].toUpperCase() + s.slice(1),
+  EMBLEMI = [
+    'ouroboros',
+    'wolf-howl',
+    'raven',
+    'rose',
+    'scarab-beetle',
+    'heraldic-sun',
+    'lion',
+    'wheat',
+    'grapes',
+    'owl',
+    'skull-crossed-bones',
+    'stag-head',
+  ];
+const parole = (t) => (t.match(/\S+/g) || []).length,
+  num = (n) => n.toLocaleString('it-IT', { useGrouping: 'always' });
+const ui = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('diario-ui')) || {};
+  } catch {
+    return {};
+  }
+})();
+function veste() {
+  document.documentElement.style.setProperty('--testo', ({ p: 18, g: 23 }[ui.t] || 20) + 'px');
+}
+const salvaUi = () => {
+  try {
+    localStorage.setItem('diario-ui', JSON.stringify(ui));
+  } catch {}
+  veste();
+  opzioni();
+};
+function vai(v) {
+  salvaOra();
+  document.activeElement?.blur();
+  vista = v;
+  for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === v);
+  ({ page: mostra, lib: libreria, mon: apriMese, find: cerca, opt: opzioni })[v]?.();
+  segno();
+  naviga();
+}
+function naviga() {
+  $('#nav').classList.toggle('on', ['lib', 'page', 'find'].includes(vista));
+  $('#nl').classList.toggle('on', vista === 'lib');
+  $('#ns').classList.toggle('on', vista === 'page' && cur === oggi());
+  $('#ic').classList.toggle('on', vista === 'find');
+}
+function segno() {
+  $('#io em').classList.toggle('on', scaduto());
+}
+const giorniBk = () => diff(meta.bk || meta.start || oggi(), oggi()),
+  scaduto = () => !!meta.dirty && giorniBk() >= OGNI;
+const apriPagina = (d, v = vista, pos = 0) => {
+  salvaOra();
+  cur = d;
+  if (v !== 'page') da = v;
+  vai('page');
+  if (pos) vaiA(pos);
+};
+// porta il punto trovato a meta' foglio: misura il testo che lo precede in una copia invisibile
+function vaiA(i) {
+  const T = $('#tx'),
+    c = getComputedStyle(T),
+    m = el('div', { textContent: T.value.slice(0, i) });
+  Object.assign(m.style, {
+    position: 'absolute',
+    visibility: 'hidden',
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'break-word',
+    boxSizing: 'border-box',
+    width: T.clientWidth + 'px',
+    padding: c.padding,
+    font: c.font,
+    lineHeight: c.lineHeight,
+  });
+  $('#app').append(m);
+  T.scrollTop = Math.max(0, m.offsetHeight - T.clientHeight * 0.45);
+  m.remove();
+}
+
+/* biblioteca: uno scaffale per anno, un tomo per mese, i mesi piu' recenti in alto */
+const stato = (d, a, o) => (txt.has(d) ? 's' : d > o || d < a ? '.' : d === o ? 'o' : 'n');
+function infoMese(m, a = primo(), o = oggi()) {
+  const [Y, M] = m.split('-').map(Number),
+    n = new Date(Y, M, 0).getDate();
+  let g = '',
+    w = 0;
+  for (let i = 1; i <= n; i++) {
+    const d = `${m}-${p2(i)}`;
+    g += stato(d, a, o);
+    if (txt.has(d)) w += parole(txt.get(d));
+  }
+  return {
+    Y,
+    M,
+    n,
+    off: (new Date(Y, M - 1, 1).getDay() + 6) % 7,
+    g,
+    w,
+    sc: g.split('s').length - 1,
+    no: g.split('n').length - 1,
+  };
+}
+const icona = (n, c = '') => {
+  const x = document.createElement('template');
+  x.innerHTML = `<svg viewBox="0 0 512 512" fill="currentColor" class="${c}" aria-hidden="true">${SEGNI[n]}</svg>`;
+  return x.content.firstChild;
+};
+const freccia = (n) => {
+  const x = document.createElement('template');
+  x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${{ su: 'M20 12H4M10 5.5L3.5 12l6.5 6.5', indietro: 'M15 4.5L7.5 12l7.5 7.5', avanti: 'M9 4.5l7.5 7.5L9 19.5' }[n]}"/></svg>`;
+  return x.content.firstChild;
+};
+const quanti = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`;
+function mesi(a = primo(), o = oggi()) {
+  const I = new Map();
+  for (let y = +a.slice(0, 4); y <= +o.slice(0, 4); y++)
+    for (let m = 1; m <= 12; m++) {
+      const k = `${y}-${p2(m)}`;
+      if (k >= a.slice(0, 7) && k <= o.slice(0, 7)) I.set(k, infoMese(k, a, o));
+    }
+  return I;
+}
+function libreria() {
+  const o = oggi(),
+    a = primo(),
+    mo = o.slice(0, 7),
+    I = mesi(a, o),
+    mx = Math.max(1, ...[...I.values()].map((i) => i.w)),
+    B = [];
+  for (let y = +o.slice(0, 4); y >= +a.slice(0, 4); y--) {
+    const A = [...I].filter(([k]) => k.startsWith(y + '')).reverse(),
+      no = A.reduce((s, x) => s + x[1].no, 0),
+      sc = A.reduce((s, x) => s + x[1].sc, 0);
+    B.push(
+      el(
+        'div',
+        { className: 'anno a-cornice' },
+        el(
+          'div',
+          {},
+          el('span', { className: 'px', textContent: y }),
+          el('small', { textContent: quanti(sc, 'scritto', 'scritti') + ', ' + quanti(no, 'saltato', 'saltati') }),
+        ),
+      ),
+    );
+    const R = [];
+    for (let r = 0; r < A.length; r += 3) {
+      const T = [0, 1, 2].map((i) => {
+        const x = A[r + i],
+          sx = 5 + 30 * i + '%';
+        if (!x) {
+          const l = i === 2 ? ['a-lanterna', ' lan'] : ['a-pila', ''],
+            e = el('div', { className: 'cosa' + l[1] }, el('i', { className: 't ' + l[0] }));
+          e.style.left = sx;
+          return e;
+        }
+        const [k, f] = x,
+          t = el('i', { className: 't a-t' + (f.M - 1) }),
+          b = el(
+            'button',
+            {
+              className: 'dor' + (k === mo ? ' att' : '') + (!f.sc && k !== mo ? ' vuo' : ''),
+              ariaLabel: `${MM[f.M - 1]} ${y}, ${f.sc} giorni scritti, ${f.no} saltati`,
+              onclick() {
+                mese = k;
+                vai('mon');
+              },
+            },
+            t,
+          );
+        b.style.left = sx;
+        t.style.scale = (0.86 + 0.2 * Math.sqrt(f.w / mx)).toFixed(3) + ' 1';
+        if (f.no) {
+          const q = f.no / (f.no + f.sc),
+            w = el('i', { className: 'w a-tela' + (1 + (f.M % 2)) });
+          w.style.width = Math.round(34 + 62 * Math.min(1, q * 1.6)) + '%';
+          w.style.opacity = (0.45 + 0.55 * Math.min(1, q * 2)).toFixed(2);
+          b.append(w);
+        }
+        if (k === mo) b.append(el('i', { className: 'nas' }));
+        b.append(
+          el('span', {
+            className: 'n' + (f.no ? ' r' : ''),
+            textContent: f.no ? quanti(f.no, 'saltato', 'saltati') : f.sc ? 'tutti scritti' : 'vuoto',
+          }),
+        );
+        return b;
+      });
+      R.push(
+        el(
+          'div',
+          { className: 'rip a-campata' },
+          ...T,
+          ...(r % 6 === 0
+            ? [el('i', { className: 'angolo a-tela1' })]
+            : r % 6 === 3 && r % 4
+              ? [el('i', { className: 'angolo d a-tela2' })]
+              : []),
+        ),
+      );
+    }
+    B.push(el('div', { className: 'blo' }, ...R), el('div', { className: 'zoc' }));
+  }
+  $('#sc2').className = 'bl';
+  $('#sc2').replaceChildren(...B);
+  const ie = add(o, -1),
+    s = ie >= a && !txt.has(ie);
+  $('#ieri').hidden = !s;
+  $('#ieri').textContent = 'Ieri hai saltato: scrivilo adesso';
+  $('#oggi').textContent = txt.has(o) ? 'Continua oggi' : 'Scrivi oggi';
+}
+$('#oggi').onclick = () => apriPagina(oggi(), 'lib');
+$('#ieri').onclick = () => apriPagina(add(oggi(), -1), 'lib');
+
+/* mese */
+function apriMese() {
+  disegnaMese();
+  $('#ms').scrollTop = 0;
+}
+function disegnaMese() {
+  const o = oggi(),
+    a = primo(),
+    f = infoMese(mese, a, o),
+    G = [];
+  $('#mt').textContent = maiu(MM[f.M - 1]) + ' ' + f.Y;
+  $('#me').replaceChildren(icona(EMBLEMI[f.M - 1], 'med'));
+  $('#mp').disabled = mese <= a.slice(0, 7);
+  $('#mn').disabled = mese >= o.slice(0, 7);
+  for (const x of ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom']) G.push(el('u', { textContent: x }));
+  for (let i = 0; i < f.off; i++) G.push(el('span'));
+  [...f.g].forEach((s, i) => {
+    const d = `${mese}-${p2(i + 1)}`;
+    G.push(
+      s === '.'
+        ? el('i', { className: 'v', textContent: i + 1 })
+        : el('button', {
+            className: s,
+            textContent: i + 1,
+            ariaLabel: lungo(d) + (s === 'n' ? ', saltato' : ''),
+            onclick() {
+              apriPagina(d);
+            },
+          }),
+    );
+  });
+  $('#gr').replaceChildren(...G);
+  $('#cnt').replaceChildren(
+    el('span', { textContent: `${f.sc} ${f.sc === 1 ? 'giorno scritto' : 'giorni scritti'}, ${num(f.w)} parole` }),
+    el('b', { textContent: f.no ? `${f.no} ${f.no === 1 ? 'saltato' : 'saltati'}` : '' }),
+  );
+  const L = [];
+  for (let i = 0; i < f.n; i++) {
+    const d = `${mese}-${p2(i + 1)}`,
+      s = f.g[i];
+    if (s === 's') {
+      const t = txt.get(d);
+      L.push(
+        el(
+          'button',
+          {
+            onclick() {
+              apriPagina(d);
+            },
+          },
+          el(
+            'div',
+            { className: 'h' },
+            el('span', { textContent: `${GG[day(d).getDay()]} ${i + 1}` }),
+            el('small', { textContent: `${num(parole(t))} parole` }),
+          ),
+          el('p', { textContent: t.slice(0, 220).replace(/\s+/g, ' ') }),
+        ),
+      );
+    } else if (s === 'n') {
+      let j = i;
+      while (f.g[j + 1] === 'n') j++;
+      L.push(
+        el('button', {
+          className: 'no',
+          textContent:
+            j > i ? `dal ${i + 1} al ${j + 1}: ${j - i + 1} giorni saltati` : `${GG[day(d).getDay()]} ${i + 1}: saltato`,
+          onclick() {
+            apriPagina(d);
+          },
+        }),
+      );
+      i = j;
+    }
+  }
+  $('#gio').replaceChildren(...L);
+}
+const mm = (n) => {
+  const [Y, M] = mese.split('-').map(Number);
+  mese = iso(new Date(Y, M - 1 + n, 1, 12)).slice(0, 7);
+  apriMese();
+};
+$('#mp').onclick = () => mm(-1);
+$('#mn').onclick = () => mm(1);
+
+/* pagina */
+function mostra() {
+  chiudiRil();
+  foglio = null;
+  const o = oggi(),
+    a = primo();
+  if (cur > o) cur = o;
+  const t = testo(cur),
+    P = $('#page'),
+    T = $('#tx');
+  P.classList.toggle('salt', !t && cur < o);
+  const d = day(cur);
+  $('#dt').textContent = `${maiu(GG[d.getDay()])} ${d.getDate()} ${MM[d.getMonth()]}`;
+  naviga();
+  T.value = t;
+  foglio = cur;
+  T.placeholder = cur < o ? 'Giorno saltato. Puoi scriverlo adesso.' : 'Scrivi qui';
+  T.scrollTop = 0;
+  $('#pv').disabled = cur <= a;
+  $('#nx').disabled = cur >= o;
+  $('#sv').textContent = fallito ? MALE : '';
+  conta();
+  const md = cur.slice(4),
+    y = +cur.slice(0, 4),
+    Y = [];
+  for (let k = +o.slice(0, 4); k >= +a.slice(0, 4); k--) if (k === y || txt.has(k + md)) Y.push(k);
+  $('#anni').replaceChildren(
+    ...Y.map((k) => {
+      const b = el('button', {
+        className: k === y ? 'on' : '',
+        onclick() {
+          if (k !== y) passa(k + md);
+        },
+      });
+      if (Y.length === 2 && k !== y) {
+        b.classList.add('an');
+        b.append(el('b', { textContent: k }), (txt.get(k + md) || '').slice(0, 80).replace(/\s+/g, ' '));
+      } else b.textContent = k;
+      return b;
+    }),
+  );
+  const pr = y - 1 + md,
+    q = txt.get(pr);
+  P.classList.toggle('conf', !!q);
+  $('#ac').replaceChildren(...(q ? [el('b', { textContent: maiu(lungo(pr)) }), q] : []));
+  $('#ac').scrollTop = 0;
+}
+const conta = () => {
+  const n = parole($('#tx').value);
+  $('#wc').textContent = n ? `${num(n)} ${n === 1 ? 'parola' : 'parole'}` : '';
+};
+// foglio = giorno a cui appartiene il testo nella casella: si salva sempre li', mai su cur
+let tim,
+  prima = 0,
+  foglio = null;
+let avvisato,
+  fallito = false;
+dopo = (d, ok) => {
+  if (!ok) {
+    fallito = true;
+    $('#sv').textContent = MALE;
+    if (vista !== 'page' && !avvisato) sospesi();
+    return;
+  }
+  if (!attesa.size) {
+    avvisato = fallito = false;
+    if ($('#sv').textContent === MALE) $('#sv').textContent = '';
+  }
+  if (d !== foglio || vista !== 'page') return;
+  $('#sv').textContent = 'Salvato ' + new Date().toTimeString().slice(0, 5);
+  $('#page').classList.toggle('salt', !testo(d).trim() && d < oggi());
+};
+const MALE = 'Non salvato!';
+// testi che il telefono non riesce a scrivere: lo dice e ferma le operazioni che li metterebbero a rischio
+async function sospesi() {
+  if (!attesa.size) return false;
+  avvisato = true;
+  const g = [...attesa.keys()].map(corto).join(', ');
+  await ask({
+    t: 'Testo non salvato',
+    p: fermo
+      ? `Il diario è stato aperto in un'altra finestra: qui non posso più salvare ${g}. Copia da questa pagina il testo che ti serve, poi ricaricala.`
+      : `Il telefono non riesce a salvare: ${g}. Il testo è ancora qui e riprovo da solo: non chiudere l'app. Controlla lo spazio libero, oppure usa Esporta tutto in testo.`,
+  });
+  return true;
+}
+function salvaOra() {
+  clearTimeout(tim);
+  prima = 0;
+  return key && vista === 'page' && foglio ? scrivi(foglio, $('#tx').value) : coda;
+}
+$('#tx').addEventListener('input', () => {
+  $('#sv').textContent = '...';
+  conta();
+  // salva dopo 0,3 secondi di pausa, e comunque ogni 2 secondi mentre si scrive senza fermarsi
+  const o = Date.now();
+  prima ||= o;
+  clearTimeout(tim);
+  tim = setTimeout(salvaOra, Math.max(0, Math.min(300, prima + 2000 - o)));
+});
+$('#tx').addEventListener('blur', () => salvaOra());
+// prima mette al sicuro il testo nella casella, poi la riempie con un altro giorno: nello stesso istante, senza attese in mezzo
+const passa = (d) => {
+  salvaOra();
+  cur = d;
+  mostra();
+};
+$('#pv').onclick = () => passa(add(cur, -1));
+$('#nx').onclick = () => passa(add(cur, 1));
+$('#pb').onclick = () => {
+  salvaOra();
+  if (da === 'mon') mese = cur.slice(0, 7);
+  vai(da);
+};
+$('#mb').onclick = $('#ob').onclick = $('#nl').onclick = () => vai('lib');
+$('#ns').onclick = () => {
+  if (vista !== 'page' || cur !== oggi()) apriPagina(oggi(), vista === 'page' ? 'lib' : vista);
+};
+$('#ic').onclick = () => {
+  if (vista !== 'find') vai('find');
+};
+$('#io').onclick = () => vai('opt');
+for (const [i, n] of Object.entries({ pb: 'su', mb: 'su', ob: 'su', pv: 'indietro', nx: 'avanti', mp: 'indietro', mn: 'avanti' }))
+  $('#' + i).prepend(freccia(n));
+for (const [i, n] of Object.entries({ io: 'skeleton-key', nl: 'bookshelf', ns: 'quill-ink', ic: 'archive-research' }))
+  $('#' + i).prepend(icona(n));
+
+/* cerca */
+const fold = (s) =>
+  [...s]
+    .map((c) => {
+      const n = c.normalize('NFD')[0].toLowerCase();
+      return n.length === c.length ? n : c;
+    })
+    .join('');
+const piega = new Map(),
+  pg = (d, t) => {
+    const p = piega.get(d);
+    if (p && p[0] === t) return p[1];
+    const f = fold(t);
+    piega.set(d, [t, f]);
+    return f;
+  };
+let filA = '',
+  filM = '';
+const ESEMPI = ["Quali sono i momenti peggiori dell'anno?", 'Quando ho parlato di casa la prima volta?', 'Di chi parlo di più?'];
+const chiedi = (t) => {
+  $('#q').value = t;
+  filM = '';
+  cerca();
+  $('#res').scrollTop = 0;
+};
+function estratto(t, S) {
+  const s0 = S[0][0],
+    a = Math.max(0, s0 - 60),
+    z = Math.min(t.length, S[0][1] + (S[0][1] > s0 ? 130 : 190)),
+    K = [a ? '...' : ''];
+  let c = a;
+  for (const [x, y] of S.filter((m) => m[0] >= a && m[1] <= z && m[1] > m[0]).sort((p, q) => p[0] - q[0])) {
+    if (x < c) continue;
+    K.push(t.slice(c, x), el('mark', { textContent: t.slice(x, y) }));
+    c = y;
+  }
+  K.push(t.slice(c, z) + (z < t.length ? '...' : ''));
+  return K;
+}
+function cerca() {
+  $('#q').classList.toggle('lun', $('#q').value.length > 22);
+  const testo = $('#q').value.trim(),
+    q = fold(testo),
+    R = $('#res'),
+    o = oggi(),
+    a = primo(),
+    AA = [];
+  for (let y = +o.slice(0, 4); y >= +a.slice(0, 4); y--) AA.push(y + '');
+  if (filA && !AA.includes(filA)) filA = '';
+  $('#cas').replaceChildren(
+    ...['', ...AA].map((y) =>
+      el(
+        'button',
+        {
+          className: y === filA ? 'on a-cass_aperto' : 'a-cass_chiuso',
+          ariaLabel: y ? 'Cerca nel ' + y : 'Cerca in tutti gli anni',
+          onclick() {
+            filA = y;
+            filM = '';
+            cerca();
+          },
+        },
+        el('span', { textContent: y || 'Tutti' }),
+      ),
+    ),
+  );
+  $('#cas .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const cerco = q.length > 1,
+    A = cerco && txt.size && domanda(testo) ? rispondi(testo) : null,
+    D = [...txt.keys()]
+      .filter((d) => d.startsWith(filA))
+      .sort()
+      .reverse(),
+    N = new Map();
+  let L = [];
+  if (A) L = A.ord === 'data' ? [...A.L].sort((x, y) => (x[0] < y[0] ? 1 : -1)) : A.L;
+  else
+    for (const d of D) {
+      const t = txt.get(d),
+        i = cerco ? pg(d, t).indexOf(q) : 0;
+      if (i >= 0) L.push([d, t, [[i, i + q.length]]]);
+    }
+  for (const [d] of L) N.set(d.slice(0, 7), (N.get(d.slice(0, 7)) || 0) + 1);
+  $('#cap2').textContent = txt.size ? quanti(txt.size, 'pagina', 'pagine') : '';
+  if (filM && !N.has(filM)) filM = '';
+  const mx = Math.max(1, ...N.values()),
+    G = AA.filter((y) => y.startsWith(filA) && [...N.keys()].some((m) => m.startsWith(y))).map((y) =>
+      el(
+        'div',
+        { className: 'ist' },
+        el('h3', { textContent: y }),
+        ...MM.map((n, i) => {
+          const k = `${y}-${p2(i + 1)}`,
+            v = N.get(k) || 0,
+            h = el('i');
+          h.style.height = v ? Math.max(3, Math.round(((cerco ? 38 : 84) * v) / mx)) + 'px' : '2px';
+          if (!v) {
+            h.style.opacity = 0.25;
+            return el('span', {}, h, n[0].toUpperCase());
+          }
+          return el(
+            'button',
+            {
+              className: k === filM ? 'on' : '',
+              ariaLabel: `${n} ${y}: ${quanti(v, 'pagina', 'pagine')}`,
+              onclick() {
+                if (cerco) {
+                  filM = filM === k ? '' : k;
+                  cerca();
+                } else {
+                  mese = k;
+                  vai('mon');
+                }
+              },
+            },
+            h,
+            n[0].toUpperCase(),
+          );
+        }),
+      ),
+    );
+  R.classList.toggle('gr', !cerco);
+  if (!cerco)
+    return void R.replaceChildren(
+      el('p', {
+        textContent: D.length
+          ? `${quanti(D.length, 'pagina', 'pagine')} e ${num(D.reduce((s, d) => s + parole(txt.get(d)), 0))} parole, dal ${corto(D.at(-1))} ${D.at(-1).slice(0, 4)}. Tocca un mese per aprirlo.`
+          : 'Archivio vuoto.',
+      }),
+      ...G,
+      ...(D.length
+        ? [
+            el('p', { className: 'es0', textContent: 'Puoi anche fare una domanda:' }),
+            ...ESEMPI.map((t) =>
+              el('button', {
+                className: 'es',
+                textContent: t,
+                onclick() {
+                  chiedi(t);
+                },
+              }),
+            ),
+          ]
+        : []),
+    );
+  const V = filM ? L.filter((x) => x[0].startsWith(filM)) : L,
+    mxr = A?.max || 80,
+    conto =
+      quanti(V.length, 'pagina', 'pagine') +
+      (filM ? ` in ${MM[+filM.slice(5) - 1]} ${filM.slice(0, 4)}` : '') +
+      (V.length > mxr ? (A ? `, mostro le prime ${mxr}` : `, mostro le ultime ${mxr}`) : '');
+  R.replaceChildren(
+    ...(A
+      ? [
+          el('p', { className: 'ris', textContent: A.r }),
+          ...(A.n ? [el('p', { className: 'nota', textContent: A.n.trim() })] : []),
+          ...(A.nomi || []).map(([n, k]) => {
+            const b = el(
+              'button',
+              {
+                className: 'nome',
+                onclick() {
+                  chiedi(n);
+                },
+              },
+              el('span', { textContent: n }),
+              el('i'),
+              el('span', { textContent: k }),
+            );
+            b.children[1].style.width = Math.round((46 * k) / A.nomi[0][1]) + '%';
+            return b;
+          }),
+        ]
+      : []),
+    ...(V.length || !A ? [el('p', { textContent: V.length ? conto : 'Nessuna pagina.' })] : []),
+    ...(L.length > 1 ? G : []),
+    ...V.slice(0, mxr).map(([d, t, S]) =>
+      el(
+        'button',
+        {
+          className: 'r',
+          onclick() {
+            apriPagina(d, 'find', S[0][0]);
+          },
+        },
+        el(
+          'b',
+          {},
+          el('span', { textContent: lungo(d).replace(/^(...)\S*/, '$1') }),
+          el('span', { textContent: num(parole(t)) + ' par.' }),
+        ),
+        ...estratto(t, S),
+      ),
+    ),
+  );
+}
+let tq;
+$('#q').oninput = () => {
+  clearTimeout(tq);
+  tq = setTimeout(
+    () => {
+      filM = '';
+      cerca();
+      $('#res').scrollTop = 0;
+    },
+    domanda($('#q').value) ? 450 : 120,
+  );
+};
+
+/* domande: nessuna intelligenza artificiale e nessun invio. Capisce il tipo di domanda, il periodo e le parole, poi cerca nelle pagine */
+const VUOTE = new Set(
+  `a ad al allo alla ai agli alle da dal dallo dalla dai dagli dalle di del dello della dei degli delle in nel nello nella nei negli nelle con col coi su sul sullo sulla sui sugli sulle per tra fra il lo la i gli le l un uno una e ed o od ma se che chi cui non piu meno molto tanto poco mi ti ci vi si me te lui lei noi voi loro io tu mio mia miei mie tuo tua suo sua suoi sue nostro nostra questo questa questi queste quello quella quelli quelle ho hai ha abbiamo avete hanno avevo aveva avuto sono sei siamo siete era ero eravamo erano stato stata stati state essere avere fare fatto faccio facevo andare andato andata andati vado sta sto stavo quando quante quanti quanto quanta quale quali qual cosa cos come dove perche volta volte prima ultima primo ultimo giorno giorni momento momenti periodo periodi diario pagina pagine scritto scrivevo parlo mostra mostrami trova trovami cerca cercami dimmi dammi elenca sai puoi vorrei sapere affrontato affrontati vissuto vissuti passato passati passata capitato successo succede iniziato cominciato mai gia ancora anche solo tutti tutte tutto ogni d s c sento sentivo sentito sentita sentire`.split(
+    /\s+/,
+  ),
+);
+// gruppi di parole vicine: chi ne cerca una trova anche le altre
+const VICINE = [
+  'parl|chiacchier|conosc|incontr|telefon|chiamat|messagg|scritto a|scrive|presentat',
+  'palestr|allenament|allenat|pesi',
+  'esam|appell|bocciat|promoss',
+  'stud|ripass|lezion|bibliotec',
+  'litig|discuss|urlat|bisticc',
+  'piang|piant|lacrim',
+  'dorm|sonno|insonn|svegli',
+  'sold|spes|pagat|euro|stipend',
+  'viagg|treno|aere|partit',
+  'mangi|cena|pranz|ristorant|pizz',
+  'amor|innamor|baci|fidanzat',
+  'malat|febbre|influenz|medic|ospedal',
+  'lavor|turno|colleg',
+  'serat|festa|ballat|discotec|locale',
+  'cas[ae]|stanz|residenz|trasloc',
+  'film|cinema|serie',
+  'libr|legg|lettur|romanzo',
+  'mamma|madre',
+  'papa|padre',
+  'cresc|cambiat|matur',
+  'paur|ansi|panic|preoccup',
+];
+const NERE =
+  '3:depress|angosc|dispera|panic|lutto|funeral|suicid|incubo|a pezzi|distrutt|crollat|crollo|odio me|non ce la faccio|non ne posso piu|pessim|orribil|terribil|malissim|bruttissim|peggior;2:ansi|trist|pian[gt]|lacrim|litig|soffr|soffer|dolor|paur|delus|fallit|falliment|bocciat|respint|vergogn|schif|merd|incazz|arrabbi|rabbi|frustra|solitudin|mi sento solo|mi sentivo solo|sentito solo|inutil|sensi? di colpa|rimors|rimpiant|esaust|sfinit|crisi|ospedal|umiliat|tradit|insonn|mollare tutto|demotivat;1:male|brutt|stanc|stress|nervos|preoccup|nostalgi|mi manca|mi mancano|mancanza|vuot[oa]|noia|annoiat|apati|pesant|difficil|febbre|malat|colpa mia|insoddisf|sbagliat|persi? tempo|sprecat|giu di morale';
+const CHIARE =
+  '3:felicissim|felicit|bellissim|stupend|meravigl|fantastic|euforic|miglior|innamor|promoss|indimenticabil|al settimo cielo;2:felic|content|seren|orgoglios|soddisfatt|soddisfazion|fier[oa]|divertit|divertent|riso|risate|ridere|emozionat|entusiast|grat[oa]|gratitudin|festeggia|abbracc|baci|superato|vinto|ce l.ho fatta|perfett|ottim;1:bell[oaie]|bene|benissim|tranquill|rilassat|sorris|piaciut|finalmente|energi|pace|speranz|leggerezz|voglia di';
+const pesi = (s) =>
+    s.split(';').map((x) => {
+      const [n, r] = x.split(':');
+      return [+n, r];
+    }),
+  REM = (() => {
+    const L = [...pesi(NERE).map(([n, r]) => [-n, r]), ...pesi(CHIARE)];
+    return { re: new RegExp('\\b(?:' + L.map((x) => '(' + x[1] + ')').join('|') + ')[a-z]*', 'g'), p: L.map((x) => x[0]) };
+  })();
+const NEGA = /\b(?:non|senza|mai|nessun[oa]?|niente|nemmeno|neanche|meno)\b(?:\s+\S+){0,3}\s*$/;
+const umori = new Map();
+function umore(d, t) {
+  const c = umori.get(d);
+  if (c && c.t === t) return c;
+  const f = pg(d, t),
+    H = [];
+  for (const m of f.matchAll(REM.re)) {
+    let p = REM.p[m.slice(1).findIndex((x) => x !== undefined)];
+    const pre = f
+      .slice(Math.max(0, m.index - 34), m.index)
+      .split(/[.!?;\n]/)
+      .at(-1);
+    if (NEGA.test(pre) && !m[0].startsWith('non')) p = -p * 0.5;
+    H.push([m.index, m.index + m[0].length, p]);
+  }
+  const giu = -H.reduce((s, h) => s + Math.min(0, h[2]), 0),
+    su = H.reduce((s, h) => s + Math.max(0, h[2]), 0),
+    k = 6 + Math.sqrt(parole(t)),
+    r = { t, H, giu: (giu - su * 0.45) / k, su: (su - giu * 0.45) / k };
+  umori.set(d, r);
+  return r;
+}
+const rad = (w) => {
+  if (w.length < 5) return w;
+  const r = w.replace(
+    /(?:issim[oaie]|mente|azion[ei]|ando|endo|at[oaie]|ut[oaie]|it[oaie]|[aei]re|[aei]v[oaie]|[aei]vamo|[aei]vano|iamo|[aeiou]{1,2})$/,
+    '',
+  );
+  return r.length >= 4 ? r : w.slice(0, Math.max(4, w.length - 1));
+};
+const RX = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function periodo(q, o) {
+  const y = +o.slice(0, 4),
+    m = +o.slice(5, 7),
+    fm = (Y, M) => [`${Y}-${p2(M)}-01`, `${Y}-${p2(M)}-${p2(new Date(Y, M, 0).getDate())}`],
+    mp = (n) => {
+      const d = new Date(y, m - 1 - n, 1, 12);
+      return [d.getFullYear(), d.getMonth() + 1];
+    },
+    NM = MM.map((x) => fold(x)).join('|');
+  let r;
+  const T = [
+    [
+      /\b(?:neg?li? |nell.)?ultim[oaie] (\d+ )?(giorn[oi]|settiman[ae]|mes[ei]|ann[oi])\b/,
+      (x) => {
+        const u = x[2].slice(0, 2),
+          n = +x[1] || (/[oa]$|mese$/.test(x[2]) ? 1 : 3),
+          d = u === 'gi' ? n : u === 'se' ? 7 * n : u === 'me' ? Math.round(30.44 * n) : 365 * n;
+        return [
+          add(o, -d),
+          o,
+          n === 1
+            ? u === 'gi'
+              ? "nell'ultimo giorno"
+              : u === 'se'
+                ? "nell'ultima settimana"
+                : u === 'me'
+                  ? "nell'ultimo mese"
+                  : 'negli ultimi 12 mesi'
+            : `negli ultimi ${n} ${u === 'gi' ? 'giorni' : u === 'se' ? 'settimane' : u === 'me' ? 'mesi' : 'anni'}`
+                .replace('ultimi ' + n + ' settimane', 'ultime ' + n + ' settimane')
+                .replace('negli ultime', 'nelle ultime'),
+        ];
+      },
+    ],
+    [
+      /\b(?:un anno fa(?: oggi)?|oggi l.anno scorso)\b/,
+      () => {
+        const d = y - 1 + o.slice(4);
+        return [d, d, 'il ' + corto(d) + ' ' + (y - 1)];
+      },
+    ],
+    [
+      /\b(?:nel(?:l.|lo )|del(?:l.|lo )|l.)?(?:anno (?:scorso|passato)|scorso anno)\b/,
+      () => [`${y - 1}-01-01`, `${y - 1}-12-31`, 'nel ' + (y - 1)],
+    ],
+    [/\b(?:di |in )?quest.? ?anno\b/, () => [`${y}-01-01`, o, 'nel ' + y]],
+    [/\b(?:dell.|nell.|in un )anno\b(?! \d)/, () => [add(o, -365), o, 'negli ultimi 12 mesi']],
+    [/\b(?:in |di )?questo mese\b/, () => [...fm(y, m), 'questo mese']],
+    [
+      /\b(?:il |nel |del |lo )?(?:mese scorso|scorso mese)\b/,
+      () => {
+        const [Y, M] = mp(1);
+        return [...fm(Y, M), `a ${MM[M - 1]} ${Y}`];
+      },
+    ],
+    [
+      /\b(?:in |di )?questa settimana\b/,
+      () => {
+        const g = (day(o).getDay() + 6) % 7;
+        return [add(o, -g), o, 'questa settimana'];
+      },
+    ],
+    [
+      /\b(?:la |nella |della )?(?:settimana scorsa|scorsa settimana)\b/,
+      () => {
+        const g = (day(o).getDay() + 6) % 7;
+        return [add(o, -g - 7), add(o, -g - 1), 'la settimana scorsa'];
+      },
+    ],
+    [/\b(?:l.)?altro ieri\b/, () => [add(o, -2), add(o, -2), "l'altro ieri"]],
+    [/\bieri\b/, () => [add(o, -1), add(o, -1), 'ieri']],
+    [/\boggi\b/, () => [o, o, 'oggi']],
+    [
+      new RegExp('\\b(?:il |l.|del |dell.)?(\\d{1,2})[°º]? (' + NM + ')(?: (?:del )?(20\\d\\d))?\\b'),
+      (x) => {
+        const M = NM.split('|').indexOf(x[2]) + 1,
+          md = `-${p2(M)}-${p2(+x[1])}`;
+        return x[3] ? [x[3] + md, x[3] + md, `il ${+x[1]} ${MM[M - 1]} ${x[3]}`] : ['', '', `il ${+x[1]} ${MM[M - 1]}`, md];
+      },
+    ],
+    [
+      /\b(?:a |il |della |la |di |per |al )?(vigilia(?: di natale)?|natale|capodanno|san valentino|ferragosto|halloween|santo stefano)(?: (?:del )?(20\d\d))?\b/,
+      (x) => {
+        const md =
+          { v: '-12-24', n: '-12-25', c: '-01-01', f: '-08-15', h: '-10-31' }[x[1][0]] ||
+          (x[1] === 'san valentino' ? '-02-14' : '-12-26');
+        return x[2] ? [x[2] + md, x[2] + md, `il ${corto(x[2] + md)} ${x[2]}`] : ['', '', 'il ' + corto('2024' + md), md];
+      },
+    ],
+    [
+      new RegExp('\\b(?:a |ad |in |di |nel mese di |dello scorso |lo scorso )?(' + NM + ')(?: (?:del )?(20\\d\\d))?\\b'),
+      (x) => {
+        const M = NM.split('|').indexOf(x[1]) + 1,
+          Y = +x[2] || (M > m ? y - 1 : y);
+        return [...fm(Y, M), `a ${MM[M - 1]} ${Y}`];
+      },
+    ],
+    [
+      /\b(?:in |d.|di |dell.|nell.|questa |quest.|la |l.)?(primavera|estate|autunno|inverno)(?: (?:del )?(20\d\d))?\b/,
+      (x) => {
+        const M = { p: 3, e: 6, a: 9, i: 12 }[x[1][0]];
+        let Y = +x[2] || (M > m ? y - 1 : y);
+        const f = M === 12 ? [Y + 1, 2] : [Y, M + 2];
+        return [`${Y}-${p2(M)}-01`, fm(...f)[1], `${x[1]} ${Y}`];
+      },
+    ],
+    [/\b(?:nel |del |in |di )?(20\d\d)\b/, (x) => [`${x[1]}-01-01`, `${x[1]}-12-31`, 'nel ' + x[1]]],
+  ];
+  for (const [re, f] of T)
+    if ((r = re.exec(q))) {
+      const [a, b, e, md] = f(r);
+      return {
+        ok: (d) => (md ? d.slice(4) === md : d >= a && d <= b),
+        e,
+        giorno: !!md || a === b,
+        q: q.slice(0, r.index) + ' ' + q.slice(r.index + r[0].length),
+      };
+    }
+  return { ok: () => true, e: '', giorno: false, q };
+}
+const domanda = (s) => {
+  const f = fold(s.trim());
+  return (
+    f.split(/\s+/).length > 1 &&
+    (/\?\s*$/.test(f) ||
+      /^(?:e |ma )?(?:quando|quant[eoai]|qual[ei]?|cosa|che cosa|cos.|chi|di chi|con chi|dove|come|perche|mostra|trova|dimmi|elenca|cerca)\b/.test(
+        f,
+      ) ||
+      /\b(?:prima|ultima) volta\b/.test(f) ||
+      /\b(?:peggior|miglior)/.test(f))
+  );
+};
+/* restituisce {r: risposta, n: nota, L: [data, testo, segni, punti], ord} */
+function rispondi(s) {
+  const o = oggi(),
+    orig = s.trim().replace(/[?!.]+\s*$/, ''),
+    q0 = fold(orig).replace(/[’`]/g, "'"),
+    P = periodo(q0, o),
+    q = P.q,
+    dove = P.e ? ' ' + P.e : '',
+    D = [...txt.keys()].sort().filter((d) => P.ok(d) && d.startsWith(filA)),
+    ini = primo();
+  const segna = (d, re) => {
+    const f = pg(d, txt.get(d)),
+      S = [];
+    for (const m of f.matchAll(re)) {
+      if (!m[0]) break;
+      S.push([m.index, m.index + m[0].length]);
+    }
+    return S;
+  };
+  if (!D.length) return { r: P.e ? `Nessuna pagina ${P.e}.` : 'Nessuna pagina.', L: [] };
+  // nomi piu' citati
+  if (/\b(?:di chi|chi)\b.*\b(?:piu|spesso)\b|\b(?:nomi|persone)\b.*\b(?:piu|spesso)\b/.test(q)) {
+    const C = new Map(),
+      min = new Set();
+    for (const d of D) for (const w of txt.get(d).matchAll(/\p{Ll}[\p{L}]+/gu)) min.add(w[0]);
+    for (const d of D) {
+      const V = new Set();
+      for (const w of txt.get(d).matchAll(/(?<=[\p{Ll},;:)"»] )(\p{Lu}\p{Ll}{2,})/gu))
+        if (!min.has(w[1].toLowerCase()) && !MM.includes(w[1].toLowerCase()) && !GG.includes(w[1].toLowerCase())) V.add(w[1]);
+      for (const w of V) C.set(w, (C.get(w) || 0) + 1);
+    }
+    const N = [...C]
+      .filter((x) => x[1] > 1)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12);
+    return {
+      r: N.length
+        ? `Il nome che torna di più${dove} è ${N[0][0]}: ${quanti(N[0][1], 'giorno', 'giorni')}.`
+        : 'Non trovo nomi ripetuti.',
+      n: 'Tutte le parole con la maiuscola: possono esserci anche luoghi. Tocca un nome per cercarlo.',
+      nomi: N,
+      L: [],
+    };
+  }
+  const giu =
+      /\b(?:peggior|brutt|difficil|trist|dur[ie]\b|pesant|dolor|soffert|stat[oa] (?:piu )?male|nerissim|bui[eo]?\b|sofferenz)/.test(
+        q,
+      ),
+    su = /\b(?:miglior|bell[ie]|felic|content|seren|divertent)/.test(q);
+  const piu = /\b(?:piu|peggior|miglior|momenti|periodi|giorni|giornate|quando (?:sono stat|stavo|mi sono sentit))/.test(q),
+    tono = (giu || su) && piu;
+  let parola = q
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .split(/[\s']+/)
+    .filter((w) => w.length > 1 && !VUOTE.has(w));
+  if (tono)
+    parola = parola.filter(
+      (w) =>
+        !/^(?:peggior|miglior|brutt|bell|difficil|trist|dur[ie]|pesant|felic|content|seren|divertent|dolor|soffert|sofferenz|bui|male|giornat|sentit|vita)/.test(
+          w,
+        ),
+    );
+  const nomeProprio = (w) => {
+      const su = new RegExp('(?<=[\\p{Ll},;:] )' + RX(maiu(w)) + '(?![\\p{L}])', 'u'),
+        giu = new RegExp('(?<![\\p{L}])' + RX(w) + '(?![\\p{L}])', 'u');
+      let k = 0;
+      for (const d of D) {
+        const t = txt.get(d);
+        if (giu.test(t)) return false;
+        if (su.test(t)) k++;
+      }
+      return k > 0;
+    },
+    M = new Set([...orig.matchAll(/(?<=\S\s+(?:l'|d'|dell'|all')?)\p{Lu}[\p{L}]+/gu)].map((m) => fold(m[0]))),
+    nomi = parola.filter((w) => M.has(w) || nomeProprio(w)),
+    temi = parola.filter((w) => !nomi.includes(w));
+  if (/\b(?:parlat[oaie]|parlare|parlavo)\b/.test(q) && !temi.some((w) => w.startsWith('parla'))) temi.push('parlato');
+  const ORI = new Map((orig.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).map((w) => [fold(w), w]));
+  const G = [
+    ...nomi.map((w) => ({ w, nome: 1, s: RX(w) + '\\b' })),
+    ...temi.map((w) => {
+      const r = rad(w),
+        v = VICINE.filter((g) => new RegExp('^(?:' + g + ')').test(w));
+      return {
+        w,
+        l: '(?:ri)?' + RX(r) + '[a-z]*',
+        s: ['(?:ri)?' + RX(r) + '[a-z]*', ...v.flatMap((g) => g.split('|').map((x) => x + '[a-z]*'))].join('|'),
+      };
+    }),
+  ];
+  for (const g of G) {
+    g.re = () => new RegExp('\\b(?:' + g.s + ')', 'g');
+    g.d = new Set(D.filter((d) => new RegExp('\\b(?:' + g.s + ')').test(pg(d, txt.get(d)))));
+  }
+  const no = G.filter((g) => !g.d.size),
+    si = G.filter((g) => g.d.size),
+    detto = (g) => `"${g.nome ? maiu(g.w) : ORI.get(g.w) || g.w}"`,
+    vir = (L) => L.map(detto).join(' e '),
+    mancano = no.length ? `Non compare mai${dove}: ${no.map(detto).join(', ')}. ` : '';
+  if (no.some((g) => g.nome) || (G.length && !si.length))
+    return { r: mancano.trim(), n: D[0] === ini || !P.e ? `Il diario comincia il ${corto(ini)} ${ini.slice(0, 4)}.` : '', L: [] };
+  const tutti = si.length ? new RegExp('\\b(?:' + si.map((g) => g.s).join('|') + ')', 'g') : null,
+    forti = si.filter((g) => g.nome).length ? si.filter((g) => g.nome) : si,
+    deboli = si.filter((g) => !forti.includes(g));
+  let B = D.filter((d) => forti.every((g) => g.d.has(d)));
+  if (!B.length && forti.length > 1) {
+    const m = forti.reduce((a, b) => (a.d.size < b.d.size ? a : b));
+    B = [...m.d].sort();
+  }
+  if (tono) {
+    const k = (giu && !su) || (giu && /peggior|brutt/.test(q)) ? 'giu' : 'su',
+      L = B.map((d) => {
+        const u = umore(d, txt.get(d));
+        return [d, txt.get(d), u.H.filter((h) => (k === 'giu' ? h[2] < 0 : h[2] > 0)), u[k]];
+      })
+        .filter((x) => x[3] > 0.12 && x[2].length)
+        .sort((a, b) => b[3] - a[3]);
+    if (!L.length) return { r: `Nessun giorno con un tono ${k === 'giu' ? 'basso' : 'alto'}${dove}.`, L: [] };
+    const X = new Map();
+    for (const x of L) X.set(x[0].slice(0, 7), (X.get(x[0].slice(0, 7)) || 0) + x[3]);
+    const mm = [...X].sort((a, b) => b[1] - a[1])[0][0];
+    return {
+      r:
+        `Il giorno ${k === 'giu' ? 'più pesante' : 'migliore'}${dove}${si.length ? ' con ' + vir(si) : ''} sembra ${lungo(L[0][0])}.` +
+        (X.size > 1 ? ` Il mese ${k === 'giu' ? 'più pesante' : 'migliore'}: ${MM[+mm.slice(5) - 1]} ${mm.slice(0, 4)}.` : ''),
+      n: mancano + 'Ordine calcolato sulle parole di umore evidenziate. Ironia e sottintesi non li capisce.',
+      L,
+      ord: 'punti',
+      max: 12,
+    };
+  }
+  const punti = (d) => {
+    const f = pg(d, txt.get(d));
+    let p = 0,
+      i = -1;
+    for (const m of f.matchAll(/[^.!?\n]+[.!?\n]*/g)) {
+      let x = 0;
+      for (const g of si)
+        if (new RegExp('\\b(?:' + g.s + ')').test(m[0])) x += (g.nome ? 2 : 1) * Math.log(1 + D.length / g.d.size);
+      const v = forti.length + deboli.length > 1 ? si.filter((g) => new RegExp('\\b(?:' + g.s + ')').test(m[0])).length : 1;
+      x *= v;
+      if (x > p) {
+        p = x;
+        i = m.index;
+      }
+    }
+    return [p, i];
+  };
+  const rec = (d) => {
+    const [p, i] = si.length ? punti(d) : [1, 0],
+      S = tutti ? segna(d, tutti) : [];
+    return [d, txt.get(d), S.length ? [...S.filter((x) => x[0] >= i), ...S.filter((x) => x[0] < i)] : [[0, 0]], p];
+  };
+  const insieme = (d) => {
+    const f = pg(d, txt.get(d));
+    return [...f.matchAll(/[^.!?\n]+[.!?\n]*/g)].some(
+      (m) =>
+        forti.every((g) => new RegExp('\\b(?:' + g.s + ')').test(m[0])) &&
+        deboli.some((g) => new RegExp('\\b(?:' + g.s + ')').test(m[0])),
+    );
+  };
+  const cosa = vir(si);
+  if (!G.length && /\bcome (?:mi sentivo|mi sento|mi sono sentit|stavo|sto|sono stat|e andat)/.test(q)) {
+    const L = B.map((d) => {
+        const u = umore(d, txt.get(d));
+        return [d, txt.get(d), u.H.length ? u.H : [[0, 0]], u.su - u.giu];
+      }),
+      a = L.filter((x) => x[3] > 0.12).length,
+      b = L.filter((x) => x[3] < -0.12).length;
+    return {
+      r: `${quanti(L.length, 'pagina', 'pagine')}${dove}: ${a} di tono alto, ${b} di tono basso.`,
+      n: 'Tono calcolato sulle parole di umore evidenziate.',
+      L,
+      ord: 'data',
+    };
+  }
+  if (!G.length) {
+    const L = B.map(rec);
+    return P.giorno || P.e
+      ? { r: `${quanti(L.length, 'pagina', 'pagine')}${dove}.`, L, ord: 'data' }
+      : { r: 'Non ho capito cosa cercare: scrivi almeno un nome, un argomento o un periodo.', L: [] };
+  }
+  if (
+    /\bprima volta\b|\bper la prima\b|\b(?:iniziat|cominciat|conosciut)|\bprim[oa] \w+/.test(q) ||
+    /\bultima volta\b|\bl.ultim[oa]\b/.test(q)
+  ) {
+    const u = /\bultima volta\b|\bl.ultim[oa]\b/.test(q),
+      A = u ? [...B].reverse() : B,
+      C = deboli.length ? A.filter(insieme) : A,
+      d = C[0] || A[0],
+      nm = u ? 'ultima' : 'prima';
+    let r =
+      C.length || !deboli.length
+        ? `L${u ? "'" : 'a '}${nm} volta${dove} è ${lungo(d)}.`
+        : `${vir(forti)} compare per l${u ? "'" : 'a '}${nm} volta ${lungo(d)}, ma mai nella stessa frase di ${vir(deboli)}.`;
+    if (C.length && deboli.length && A[0] !== d)
+      r += ` Ma ${vir(forti)} compare già ${u ? 'anche dopo, ' : ''}${lungo(A[0])}.`.replace('già anche dopo,', 'anche dopo,');
+    const lett =
+      deboli.length && C.length
+        ? C.find((x) => {
+            const f = pg(x, txt.get(x));
+            return [...f.matchAll(/[^.!?\n]+/g)].some(
+              (m) =>
+                forti.every((g) => new RegExp('\\b(?:' + g.s + ')').test(m[0])) &&
+                deboli.some((g) => new RegExp('\\b(?:' + g.l + ')').test(m[0])),
+            );
+          })
+        : null;
+    if (lett && lett !== d) r += ` Con la parola ${vir(deboli)}: ${lungo(lett)}.`;
+    const n =
+        (!u && diff(ini, d) <= 21
+          ? `Il diario comincia il ${corto(ini)} ${ini.slice(0, 4)}: se è successo prima, qui non c'è. `
+          : '') + mancano,
+      V = [...new Set([d, ...(lett ? [lett] : []), ...A])];
+    return { r, n, L: V.map(rec), ord: u ? 'data' : 'inversa', max: 12 };
+  }
+  if (/\bquant[ei]\b|\bogni quanto\b|\bspesso\b/.test(q)) {
+    const C = deboli.length ? B.filter(insieme) : B,
+      L = C.map(rec).reverse();
+    return {
+      r: `${cosa}: ${quanti(C.length, 'giorno', 'giorni')}${dove} su ${num(D.length)} scritti.`,
+      n: mancano + 'Conta i giorni in cui ne parli, non le volte precise.',
+      L,
+      ord: 'data',
+    };
+  }
+  const L = B.map(rec).sort((a, b) => b[3] - a[3] || (a[0] < b[0] ? 1 : -1));
+  return {
+    r:
+      `${quanti(L.length, 'pagina parla', 'pagine parlano')} di ${cosa}${dove}.` +
+      (L.length > 1 ? ' In alto le più vicine alla domanda.' : ''),
+    n: mancano,
+    L,
+    ord: 'punti',
+  };
+}
+
+const{creaLessico,correggi,MARCHE}=(()=>{/* correttore: lessico e regole, tutto sul telefono. Parte solo quando si tocca Rileggi */
+class Fsa {
+  // legge i dizionari Morfologik (formati FSA5 e CFSA2)
+  constructor(b) {
+    this.v5 = b[4] === 5;
+    if (this.v5) {
+      this.gtl = b[7] & 15;
+      this.nd = b[7] >> 4;
+      this.a = b.subarray(8);
+      this.root = this.dest(this.skip(this.nd) + this.nd);
+    } else {
+      const n = b[7];
+      this.map = b.subarray(8, 8 + n);
+      this.num = b[6] & 0 || !!(b[5] & 1);
+      this.a = b.subarray(8 + n);
+      this.root = this.dest(this.first(0));
+    }
+  }
+  vint(o) {
+    let v = this.a[o] & 127,
+      s = 7;
+    while (this.a[o] & 128) ((v |= (this.a[++o] & 127) << s), (s += 7));
+    return v;
+  }
+  vlen(o) {
+    let n = 1;
+    while (this.a[o++] & 128) n++;
+    return n;
+  }
+  first(n) {
+    return this.v5 ? n + this.nd : this.num ? n + this.vlen(n) : n;
+  }
+  skip(o) {
+    if (this.v5) return o + (this.a[o + 1] & 4 ? 2 : 1 + this.gtl);
+    const f = this.a[o++];
+    if (!(f & 31)) o++;
+    return f & 128 ? o : o + this.vlen(o);
+  }
+  last(o) {
+    return !!(this.v5 ? this.a[o + 1] & 2 : this.a[o] & 64);
+  }
+  fin(o) {
+    return !!(this.v5 ? this.a[o + 1] & 1 : this.a[o] & 32);
+  }
+  lab(o) {
+    return this.v5 ? this.a[o] : this.a[o] & 31 ? this.map[this.a[o] & 31] : this.a[o + 1];
+  }
+  dest(o) {
+    if (this.v5) {
+      if (this.a[o + 1] & 4) return this.skip(o);
+      let r = 0;
+      for (let i = this.gtl; i; i--) r = r * 256 + this.a[o + i];
+      return Math.floor(r / 8);
+    }
+    if (this.a[o] & 128) {
+      while (!this.last(o)) o = this.skip(o);
+      return this.skip(o);
+    }
+    return this.vint(o + (this.a[o] & 31 ? 1 : 2));
+  }
+  *archi(n) {
+    if (n)
+      for (let o = this.first(n); ; o = this.skip(o)) {
+        yield o;
+        if (this.last(o)) return;
+      }
+  }
+  va(s) {
+    let n = this.root;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      let t = -1;
+      for (const o of this.archi(n))
+        if (this.lab(o) === c) {
+          t = o;
+          break;
+        }
+      if (t < 0) return 0;
+      if (i === s.length - 1 && this.fin(t)) this.intera = true;
+      n = this.dest(t);
+    }
+    return n;
+  }
+  parola(s) {
+    this.intera = false;
+    const n = this.va(s);
+    return this.intera || !!(n && this.va(s + '+'));
+  }
+  *fine(n, p = '') {
+    for (const o of this.archi(n)) {
+      const q = p + String.fromCharCode(this.lab(o));
+      if (this.fin(o)) yield q;
+      yield* this.fine(this.dest(o), q);
+    }
+  }
+}
+const VOC = 'aeiouàèéìòù',
+  VERBO = /^(VER|AUX|MOD|CAU|ASP):/,
+  FINITO = /^(VER|AUX|MOD|CAU|ASP):(ind|sub|cond)\+/,
+  PART = /:part\+past\+/;
+const set_ = (s) => new Set(s.split(' '));
+function creaLessico(buf) {
+  const v = new DataView(buf.buffer, buf.byteOffset),
+    P = [];
+  for (let o = 0; o < buf.length;) {
+    const n = v.getUint32(o);
+    P.push(buf.subarray(o + 4, o + 4 + n));
+    o += 4 + n;
+  }
+  const T = new Fsa(P[0]),
+    S = new Fsa(P[1]),
+    O = new Fsa(P[2]),
+    freq = new Map(),
+    memo = new Map();
+  new TextDecoder()
+    .decode(P[3])
+    .split('\n')
+    .forEach((w, i) => {
+      if (!freq.has(w)) freq.set(w, i);
+    });
+  const taglia = (w, c) => w.slice(0, w.length - (c.charCodeAt(0) - 65)) + c.slice(1);
+  const tag = (w) => {
+    let r = memo.get(w);
+    if (!r) {
+      r = [];
+      const n = T.va(w + '_');
+      if (n)
+        for (const x of T.fine(n)) {
+          const i = x.indexOf('_');
+          r.push({ l: taglia(w, x.slice(0, i)), t: x.slice(i + 1) });
+        }
+      memo.set(w, r);
+    }
+    return r;
+  };
+  const forma = (l, t) => {
+    let b = '';
+    for (const p of ['VER', 'AUX', 'MOD', 'CAU', 'ASP', '']) {
+      const k = p ? `${l}|${p}:${t}` : `${l}|${t}`,
+        n = S.va(k + '_');
+      if (n)
+        for (const x of S.fine(n)) {
+          const f = taglia(k, x);
+          if (!f.endsWith("'") && f.length > b.length) b = f;
+        }
+      if (b) break;
+    }
+    return utf(b);
+  };
+  const utf = (s) => new TextDecoder().decode(Uint8Array.from(s, (x) => x.charCodeAt(0))),
+    c = (w) => w[0].toUpperCase() + w.slice(1),
+    ok = (w) => {
+      const l = w.toLowerCase();
+      if (SBAGLIATE.has(l)) return false;
+      const pr = /^(?:ri|stra|super|mega|iper|mini|anti|auto|multi|extra)([a-zà-ù]{5,})$/.exec(l),
+        d = /^(.{4,}?)(?:in|ett|on|acci|ucci|at|ellin|issim)[oaie]$/.exec(l);
+      if (d && 'oaei'.split('').some((z) => tag(d[1] + z).some((x) => /^(NOUN|ADJ)/.test(x.t)))) return true;
+      if (pr && tag(pr[1]).length) return true;
+      return tag(l).length > 0 || freq.has(l) || O.parola(l) || O.parola(c(l)) || O.parola(w);
+    };
+  // parole vicine: visita del dizionario con distanza di battitura (scambio di lettere = 1)
+  const piatta = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
+    costo = (a, b) => (a === b ? 0 : piatta(a) === piatta(b) ? 0.3 : 1);
+  function vicine(w, max = w.length > 5 ? 2 : 1) {
+    const R = [],
+      n = w.length;
+    (function giu(nodo, p, r1, r0) {
+      for (const o of T.archi(nodo)) {
+        const ch = String.fromCharCode(T.lab(o));
+        if (ch === '_') {
+          if (r1[n] <= max && p.length > 1) R.push([p, r1[n]]);
+          continue;
+        }
+        const r = [r1[0] + 1];
+        let m = r[0];
+        for (let i = 1; i <= n; i++) {
+          const dop = ch === w[i - 1] && p.endsWith(ch) ? 0.6 : 1;
+          let x = Math.min(r1[i - 1] + costo(ch, w[i - 1]), r1[i] + dop, r[i - 1] + (w[i - 1] === w[i - 2] ? 0.6 : 1));
+          if (r0 && i > 1 && ch === w[i - 2] && p.at(-1) === w[i - 1]) x = Math.min(x, r0[i - 2] + 0.8);
+          r[i] = x;
+          if (x < m) m = x;
+        }
+        if (m <= max) giu(T.dest(o), p + ch, r, r1);
+      }
+    })(
+      T.root,
+      '',
+      Array.from({ length: n + 1 }, (_, i) => i),
+      null,
+    );
+    return R.map(([p, d]) => [p, d + (p[0] === w[0] ? 0 : 0.5) + (freq.has(p) ? Math.min(0.5, freq.get(p) / 14000) : 0.95)])
+      .sort((a, b) => a[1] - b[1])
+      .slice(0, 3)
+      .filter((x, i, A) => x[1] < A[0][1] + 0.7)
+      .map((x) => x[0])
+      .filter((x) => !SBAGLIATE.has(x));
+  }
+  return { tag, forma, ok, vicine, piatta };
+}
+const FISSI = Object.fromEntries(
+  "perchè:perché perche:perché poichè:poiché poiche:poiché affinchè:affinché benchè:benché finchè:finché finche:finché purchè:purché sicchè:sicché nonchè:nonché anzichè:anziché giacchè:giacché macchè:macché cosicchè:cosicché nè:né sè:sé cosi:così pero:però piu:più gia:già puo:può cioe:cioè quì:qui quà:qua fà:fa và:va stà:sta sà:sa sò:so nò:no pò:po' po:po' sù:su mè:me tè:te trè:tre blù:blu nn:non cmq:comunque ke:che xke:perché xkè:perché xké:perché xchè:perché xché:perché qnd:quando qlc:qualche qualcuna:qualcuna sopratutto:soprattutto apposto:a_posto avvolte:a_volte daccordo:d'accordo apparte:a_parte appena:appena eppoi:e_poi abbastanza:abbastanza quasiasi:qualsiasi pultroppo:purtroppo propio:proprio ala:alla ale:alle dele:delle dela:della nela:nella giovedi:giovedì lunedi:lunedì martedi:martedì mercoledi:mercoledì venerdi:venerdì"
+    .split(' ')
+    .map((x) => x.split(':'))
+    .filter(([a, b]) => a !== b),
+);
+// voci sbagliate presenti nel lessico
+const SBAGLIATE = set_(
+  'accellerati accellerata accellerato accellerate appettiti appettito afferò affato risii rappporti rappporto messagi messagio villagio videe citta cestii campii continuua comissione commisione dirittti dirittto dibattitti dibattitto piati piate piato piata pianetti polittiche polittica programi programa programmmi programmma basii sodii soddisfato soddisfata sopravissuti sopravissuto solevate suggo spasi',
+);
+const TRONCHE = set_("po' mo' be' va' fa' da' di' sta' to' de' ne' ca' su' co' vo' pie' a' e' i' san' ve' te'"),
+  ELISE = set_(
+    "l' un' dell' all' dall' nell' sull' coll' c' n' m' t' s' v' d' quest' quell' sant' tutt' mezz' com' dov' cos' anch' senz' bell' grand' nient' qualcos' cent' gl' ch' quand' nessun' ciascun' alcun' qualcun' buon' ognun' gliel' qual' trent' vent' quarant' cinquant' sott' dev' pover' brav' altr' ciascun' second' son' cert' null' neanch' nemmen' neppur' poc' tant' mell' malgrad' an' se' tre' vattel' disser' po' finch' perch' poich' affinch' po'",
+  );
+const CLIT = set_(
+    "mi ti si ci vi lo la li le gli ne me te ce ve se glielo gliela glieli gliele gliene non l' m' t' s' c' v' n' gliel'",
+  ),
+  AVV = set_(
+    'già ancora sempre mai anche solo proprio appena quasi più davvero poi pure sicuramente forse bene male molto poco subito veramente finalmente',
+  ),
+  DETER = set_(
+    "il lo la i gli le l' un uno una un' del dello della dei degli delle dell' al allo alla ai agli alle all' dal dallo dalla dai dagli dalle dall' nel nello nella nei negli nelle nell' sul sullo sulla sui sugli sulle sull' questo questa questi queste quest' quel quello quella quei quegli quelle quell' mio mia miei mie tuo tua tuoi tue suo sua suoi sue nostro nostra nostri nostre vostro vostra vostri vostre loro di a da in con su per tra fra ogni qualche nessun nessuna alcuni alcune molta molti molte tanta tanti tante poca pochi poche altro altra altri altre d'",
+  );
+const OPIN = set_(
+    'pensare credere sperare sembrare parere ritenere temere immaginare supporre volere preferire desiderare dubitare bisognare aspettare pretendere convenire',
+  ),
+  OPAGG =
+    /^(contento|felice|triste|possibile|impossibile|probabile|improbabile|giusto|ingiusto|normale|strano|assurdo|bello|brutto|meglio|peggio|peccato|paura|importante|necessario|facile|difficile|incredibile|dispiace|darsi|speranza|impressione)$/;
+const ESSERE = set_(
+    'andare venire arrivare partire tornare ritornare uscire entrare rimanere restare nascere morire diventare divenire cadere riuscire stare essere piacere succedere accadere sembrare bastare esistere costare dispiacere svenire',
+  ),
+  CHIEDE = set_(
+    'chiedere domandare sapere capire vedere dire decidere immaginare ricordare interrogare scoprire controllare verificare chiaro sicuro dubbio curioso importare',
+  );
+const AVERE = set_('avere'),
+  ESS = set_('essere sembrare parere');
+const RIPET = set_(
+  'il lo la i gli le un una di a da in con su per tra fra che e o ma se mi ti si ci vi ne del della dei delle al alla nel nella sul sulla è ho ha hai sono era non quando perché anche come cui quindi però',
+);
+const GN = Object.fromEntries(
+  'il:ms lo:ms la:fs i:mp gli:mp le:fp un:ms uno:ms una:fs del:ms dello:ms della:fs dei:mp degli:mp delle:fp al:ms allo:ms alla:fs ai:mp agli:mp alle:fp dal:ms dallo:ms dalla:fs dai:mp dagli:mp dalle:fp nel:ms nello:ms nella:fs nei:mp negli:mp nelle:fp sul:ms sullo:ms sulla:fs sui:mp sugli:mp sulle:fp quel:ms quello:ms quella:fs quei:mp quegli:mp quelle:fp questo:ms questa:fs questi:mp queste:fp mio:ms mia:fs miei:mp mie:fp tuo:ms tua:fs tuoi:mp tue:fp suo:ms sua:fs suoi:mp sue:fp nostro:ms nostra:fs nostri:mp nostre:fp vostro:ms vostra:fs vostri:mp vostre:fp'
+    .split(' ')
+    .map((x) => x.split(':')),
+);
+const FAM = [
+  ['il', 'lo', 'la', 'i', 'gli', 'le', "l'"],
+  ['un', 'uno', 'una', '', '', '', "un'"],
+  ...['de', 'a', 'da', 'ne', 'su'].map((p) => {
+    const q = p === 'a' ? 'al' : p === 'ne' ? 'nel' : p + 'l';
+    return [q, q + 'lo', q + 'la', p + 'i', p + 'gli', q + 'le', q + "l'"];
+  }),
+  ['quel', 'quello', 'quella', 'quei', 'quegli', 'quelle', "quell'"],
+  ['questo', 'questo', 'questa', 'questi', 'questi', 'queste', "quest'"],
+  ...[
+    ['mio', 'mia', 'miei', 'mie'],
+    ['tuo', 'tua', 'tuoi', 'tue'],
+    ['suo', 'sua', 'suoi', 'sue'],
+    ['nostro', 'nostra', 'nostri', 'nostre'],
+    ['vostro', 'vostra', 'vostri', 'vostre'],
+  ].map(([a, b, c, d]) => [a, a, b, c, c, d]),
+];
+const impura = (w) => /^(s[bcdfghklmnpqrtvz]|z|gn|ps|x|y)/.test(w),
+  vocale = (w) => /^(?:[aeouhàèéìòù]|i(?![aeou]))/.test(w),
+  INVAR = /^(prof|telenovela|lent[ei]|choc|vicino|fuori|sotto|sopra)$/;
+function art(f, gn, w) {
+  const F = FAM[f],
+    s = gn[1] === 's';
+  if (s && vocale(w) && F[6]) return f === 1 && gn[0] === 'm' ? 'un' : F[6];
+  return gn === 'ms' ? F[impura(w) ? 1 : 0] : gn === 'fs' ? F[2] : gn === 'mp' ? F[impura(w) || vocale(w) ? 4 : 3] : F[5];
+}
+const MARCHE = { O: 'Ortografia', G: 'Grammatica', V: 'Verbo', P: 'Punteggiatura', C: 'Consiglio' };
+
+function correggi(testo, L, noti = () => false) {
+  const R = [],
+    spazi = [],
+    ap = testo.includes('’') ? '’' : "'",
+    K = [],
+    usa = (s) => s.replace(/_/g, ' ').replace(/'/g, ap);
+  for (const m of testo.matchAll(/[A-Za-zÀ-ÖØ-öø-ÿ]+['’]?|\d+(?:[.,:]\d+)*|\n+|[^\sA-Za-zÀ-ÖØ-öø-ÿ\d]/g)) {
+    const x = m[0],
+      t = /^[A-Za-zÀ-ÿ]/.test(x) ? 'w' : /^\d/.test(x) ? 'd' : x[0] === '\n' ? 'n' : 'p';
+    K.push({
+      x,
+      i: m.index,
+      j: m.index + x.length,
+      t,
+      w: x.toLowerCase().replace('’', "'"),
+      sp: /\s/.test(testo[m.index - 1] || ' '),
+    });
+  }
+  const N = K.length,
+    vuoto = { w: '', x: '', t: 'n', i: testo.length, j: testo.length },
+    k = (n) => K[n] || vuoto,
+    w = (n) => (k(n).t === 'w' ? k(n).w : ''),
+    tg = (n) => (w(n) ? L.tag(w(n)) : []),
+    ha = (n, re) => tg(n).some((x) => re.test(x.t)),
+    solo = (n, re) => tg(n).length > 0 && tg(n).every((x) => re.test(x.t)),
+    lem = (n, S) => tg(n).some((x) => S.has(x.l) && VERBO.test(x.t)),
+    fine = (n) => k(n).t === 'n' || /^[.!?;:]$/.test(k(n).x),
+    stop = (n) => k(n).t === 'n' || k(n).t === 'p';
+  const mai = (s, o) => (o[0] !== o[0].toLowerCase() ? s[0].toUpperCase() + s.slice(1) : s);
+  const di = (a, b, s, m, c = 'G') => {
+    const i = k(a).i,
+      j = k(b).j;
+    R.push({ i, j, s: [...new Set([].concat(s))].filter(Boolean).map((x) => mai(usa(x), testo[i])), m, c });
+  };
+  const ms = (n) => ha(n, /:part\+past\+s\+m/),
+    nome = (n) => ha(n, /^NOUN/),
+    url = (n) =>
+      /[@/_]/.test(k(n + 1).x + k(n - 1).x) || (k(n + 1).x === '.' && !k(n + 1).sp && /^(com|it|org|net)$/.test(w(n + 2)));
+  // primo verbo coniugato dopo n, saltando soggetto e particelle
+  const verbo = (n, max = 5) => {
+    for (let q = n; q < n + max; q++) {
+      if (k(q).t === 'w' && k(q - 1).t === 'd' && !k(q).sp) continue;
+      if (stop(q) || ha(q, /:inf\+/) || /^(che|chi|e|ed|o|ma|se|quando|cui|perché)$/.test(w(q))) return -1;
+      if (!ha(q, FINITO) || CLIT.has(w(q)) || (/^(sei)$/.test(w(q)) && nome(q + 1))) continue;
+      if (
+        !lem(q, ESS) &&
+        !lem(q, AVERE) &&
+        ha(q, /^(NOUN|ADJ)/) &&
+        q > 0 &&
+        (DETER.has(w(q - 1)) ||
+          (ha(q - 1, /^ADJ/) && !ha(q - 1, /^(ADV|CON|PRO)/)) ||
+          (ha(q, /^NOUN/) && /^(di|del|dello|della|dell'|dei|degli|delle)$/.test(w(q + 1))))
+      )
+        continue;
+      if (ha(q, /^(PRE|ART|CON|ADV|DET)/) && !/^(è|sono|era|sia)$/.test(w(q))) continue;
+      return q;
+    }
+    return -1;
+  };
+  const muta = (n, da, a) =>
+    [
+      ...new Set(
+        tg(n)
+          .filter((x) => da.test(x.t))
+          .map((x) => L.forma(x.l, x.t.replace(/^\w+:/, '').replace(da, a))),
+      ),
+    ].filter((x) => x && x !== w(n));
+  const cong = (n) => (ha(n, /:ind\+pres/) ? muta(n, /ind\+pres/, 'sub+pres') : muta(n, /ind\+impf/, 'sub+impf')),
+    indic = (n) => ha(n, /:ind\+(pres|impf)/) && !ha(n, /:(sub|cond)\+/) && !ha(n, /:ind\+(fut|past)/);
+  const essere = (n) => [
+    ...new Set(
+      tg(n)
+        .filter((x) => x.l === 'avere' && FINITO.test(x.t))
+        .map((x) => L.forma('essere', x.t.replace(/^\w+:/, ''))),
+    ),
+  ];
+
+  for (let n = 0; n < N; n++) {
+    const T = K[n],
+      a = T.w,
+      b = w(n + 1),
+      p = w(n - 1);
+    if (T.t === 'p') {
+      const x = T.x;
+      if (
+        /[,;:.!?]/.test(x) &&
+        T.sp &&
+        n &&
+        k(n - 1).t !== 'n' &&
+        !(x === '.' && k(n + 1).x === '.') &&
+        !(/[:;]/.test(x) && /^[-()DPp/|*]/.test(testo.slice(T.j))) &&
+        !/\d/.test(testo[T.j] || '')
+      )
+        spazi.push({ i: testo.slice(0, T.i).trimEnd().length, j: T.i, s: '' });
+      if (/[,;!?]/.test(x) && k(n + 1).t === 'w' && !k(n + 1).sp) spazi.push({ i: T.j, j: T.j, s: ' ' });
+      if (
+        /[.:]/.test(x) &&
+        k(n + 1).t === 'w' &&
+        !k(n + 1).sp &&
+        w(n - 1) &&
+        k(n - 2).x !== '.' &&
+        k(n + 2).x !== '.' &&
+        L.ok(k(n + 1).x) &&
+        w(n - 1).length > 1 &&
+        b.length > 1 &&
+        !url(n + 1) &&
+        !url(n - 1) &&
+        !/^(com|it|org|net)$/.test(b)
+      )
+        spazi.push({ i: T.j, j: T.j, s: ' ' });
+      if (x === '.' && k(n - 1).x !== '.' && k(n + 1).x === '.') {
+        let q = n;
+        while (k(q + 1).x === '.' && !k(q + 1).sp) q++;
+        if (q > n && q - n !== 2 && q - n < 8) di(n, q, '...', 'I puntini di sospensione sono tre.', 'P');
+      }
+      if (x === ',' && k(n + 1).x === ',') di(n, n + 1, ',', 'Virgola ripetuta.', 'P');
+      continue;
+    }
+    if (T.t !== 'w') {
+      if ((T.x === '31' && /^(novembre|aprile|giugno|settembre|febbraio)$/.test(b)) || (T.x === '30' && b === 'febbraio'))
+        di(n, n + 1, b === 'febbraio' ? [] : '30 ' + b, `${maiu(b)} non ha ${T.x} giorni.`);
+      continue;
+    }
+    if (url(n) || (k(n - 1).t === 'd' && !T.sp)) continue;
+    const prec = testo.slice(0, T.i).trimEnd().slice(-1),
+      inizio = n === 0 || /^[.!?]$/.test(k(n - 1).x) || (k(n - 1).t === 'n' && /[.!?]/.test(prec)),
+      punt = /(\.\.|…)\s*$/.test(testo.slice(Math.max(0, T.i - 6), T.i)),
+      caps = T.x.length > 1 && T.x === T.x.toUpperCase(),
+      grande = T.x[0] !== T.x[0].toLowerCase();
+    // maiuscola a inizio frase
+    if (
+      inizio &&
+      !punt &&
+      !grande &&
+      T.sp !== false &&
+      !(
+        k(n - 1).x === '.' &&
+        (k(n - 2).t === 'd' || /^(ecc|es|dott|prof|sig|n|pag|art|cap|min|tel|max|avv|ing|prov|[a-z])$/.test(w(n - 2)))
+      ) &&
+      !/["”»)]/.test(prec)
+    )
+      R.push({
+        i: T.i,
+        j: T.j,
+        s: [(FISSI[a] ? usa(FISSI[a]) : T.x).replace(/^./, (c) => c.toUpperCase())],
+        m: n ? 'Dopo il punto serve la maiuscola.' : 'La prima parola va maiuscola.',
+        c: 'P',
+      });
+    // ripetizioni
+    if (b === a && RIPET.has(a) && a !== 'si') {
+      di(n, n + 1, T.x, 'Parola ripetuta.', 'O');
+      n++;
+      continue;
+    }
+    // accenti e apostrofi
+    if (a === 'un' && (b === 'pò' || b === 'po')) {
+      di(n, n + 1, "un po'", "È il troncamento di «poco»: vuole l'apostrofo, non l'accento.", 'O');
+      n++;
+      continue;
+    }
+    if (/^(qual|qual')$/.test(a) && a.endsWith("'")) {
+      di(n, n, 'qual ', '«Qual» si tronca senza apostrofo.', 'O');
+      R.at(-1).s = [mai('qual ', T.x)];
+      continue;
+    }
+    if (a === "e'" && !(k(n - 1).x === ap && !k(n - 1).sp)) {
+      di(n, n, 'è', 'Accento, non apostrofo.', 'O');
+      continue;
+    }
+    if (a.endsWith("'") && !TRONCHE.has(a) && !ELISE.has(a) && /[aeiou]'$/.test(a) && (k(n + 1).sp !== false || stop(n + 1))) {
+      const c = a.slice(0, -1),
+        V = { a: 'à', e: /ch.$/.test(c) ? 'é' : 'è', i: 'ì', o: 'ò', u: 'ù' },
+        s = c.slice(0, -1) + V[c.at(-1)];
+      if (L.ok(s) && !/['‘’"]/.test(testo[T.i - 1] || '')) {
+        di(n, n, s, 'Accento, non apostrofo.', 'O');
+        continue;
+      }
+    }
+    if (/^(l|dell|all|dall|nell|sull|c|d|quell|quest|m|t|s|v|n)$/.test(a) && vocale(b) && !caps && k(n + 1).i === T.j + 1) {
+      di(n, n + 1, a + "'" + k(n + 1).x, "Manca l'apostrofo.", 'O');
+      n++;
+      continue;
+    }
+    if (
+      FISSI[a] &&
+      !(a === 'pero' && DETER.has(p)) &&
+      !(a === 'cosi' && DETER.has(p)) &&
+      !(a === 'po' && grande) &&
+      !(a === 'avvolte' && /^(da|in|nel|nella|dal|dalla|dai|dalle)$/.test(b)) &&
+      !(/^(ala|ale)$/.test(a) && (!nome(n + 1) || DETER.has(p) || /^(ala|ale)$/.test(b)))
+    ) {
+      di(
+        n,
+        n,
+        FISSI[a],
+        /^(apposto|avvolte|apparte|eppoi|daccordo)$/.test(a)
+          ? 'Si scrive staccato.'
+          : /[àèéìòù']/.test(a + FISSI[a])
+            ? 'Accento sbagliato o mancante.'
+            : 'Errore di scrittura.',
+        'O',
+      );
+      continue;
+    }
+    if (
+      /^(si|li|la)$/.test(a) &&
+      (/^[,.!?;:]$/.test(k(n + 1).x) || k(n + 1).t === 'n') &&
+      k(n + 2).x !== '.' &&
+      !caps &&
+      !(a === 'la' && grande) &&
+      !(a === 'si' && k(n + 1).x === ':') &&
+      !(k(n - 1).x === '-')
+    ) {
+      di(n, n, { si: 'sì', li: 'lì', la: 'là' }[a], 'Qui è una parola accentata.', 'O');
+      continue;
+    }
+    if (/^(da|di)$/.test(p) && a === 'li' && !ha(n + 1, VERBO)) {
+      di(n, n, 'lì', 'Qui è una parola accentata.', 'O');
+      continue;
+    }
+    if (
+      /^(mi|ti|ci|vi|gli|si|me|te|ce|lo|la)$/.test(p) &&
+      a === 'da' &&
+      !/^(me|te|ce)$/.test(p) &&
+      k(n + 1).x !== '.' &&
+      !(/^(si|lo|la)$/.test(p) && !nome(n + 1))
+    ) {
+      di(n, n, 'dà', "Verbo dare: vuole l'accento.", 'V');
+      continue;
+    }
+    if (
+      a === 'e' &&
+      /^stat[oaie]$/.test(b) &&
+      !ha(n + 2, /^PRE/) &&
+      !tg(n - 1).some((x) => x.t.startsWith('NOUN') && /^(chiesa|mafia)$/.test(w(n - 1)))
+    ) {
+      di(n, n, 'è', "Verbo essere: vuole l'accento.", 'V');
+      continue;
+    }
+    if (
+      a === 'e' &&
+      b !== 'no' &&
+      b !== 'e' &&
+      (/^(non|mi|ti|ci|vi|si|gli)$/.test(p) ||
+        (/^(me|te|lui|lei|noi|voi|loro)$/.test(p) &&
+          w(n - 2) === 'secondo' &&
+          /^(meglio|peggio|vero|giusto|giusta|sbagliato|sbagliata|stato|stata|tutto|troppo|molto|solo|un|una)$/.test(b)))
+    ) {
+      di(n, n, 'è', "Verbo essere: vuole l'accento.", 'V');
+      continue;
+    }
+    if (a === 'ciò' && p === 'non' && b !== 'che') {
+      di(n, n, 'ho', 'Verbo avere: «ho», oppure «ci ho» nel parlato.', 'V');
+      continue;
+    }
+    if (a === "c'" && b === 'e') {
+      di(n, n + 1, "c'è", "Verbo essere: vuole l'accento.", 'V');
+      n++;
+      continue;
+    }
+    if (a === "c'" && b === 'è' && (w(n + 2) === "n'" || (w(n + 2) === "l'" && /^(h|av|abb)/.test(w(n + 3))))) {
+      di(n, n + 1, 'ce', "«Ce l'ho», «ce n'è»: qui «ce» non contiene il verbo essere.");
+      n++;
+      continue;
+    }
+    if (
+      a === 'ce' &&
+      /^(un|una|uno|un'|sempre|molto|molta|tanto|tanta|stato|stata|troppo|troppa|qualcosa|qualcuno|nessuno|niente|anche|solo)$/.test(
+        b,
+      )
+    ) {
+      di(n, n, "c'è", "«C'è» = ci è.", 'V');
+      continue;
+    }
+    if (
+      a === "c'" &&
+      /^(è|era)$/.test(b) &&
+      /^(due|tre|quattro|cinque|sei|sette|otto|nove|dieci|tanti|tante|molti|molte|pochi|poche|troppi|troppe|alcuni|alcune|parecchi|parecchie|i|gli|le|dei|degli|delle)$/.test(
+        w(n + 2),
+      )
+    ) {
+      di(n, n + 1, b === 'è' ? 'ci sono' : "c'erano", 'Il verbo va al plurale con quello che segue.', 'V');
+      n++;
+      continue;
+    }
+    if (a === 'ne' && /^(io|tu|lui|lei|noi|voi|un|una|il|con|per|di|a|in)$/.test(b) && !(b === 'a' && p === 'ce')) {
+      if (/^(io|tu|un|una|il|con|in)$/.test(b) && !ha(n - 1, FINITO)) {
+        di(n, n, 'né', "Negazione: vuole l'accento.", 'O');
+        continue;
+      }
+    }
+    // avere: con e senza acca
+    const pron = /^(non|mi|ti|l'|lo|la|li|le|ci|vi|ne|gli|glielo|gliel'|ce|m'|t'|s'|si|chi|lui|lei|mamma|papà)$/.test(p);
+    if (
+      a === 'a' &&
+      ms(n + 1) &&
+      !/^(letto|punto|posto|capo|contatto)$/.test(b) &&
+      ((pron && !/^(la|le|li|lo|si|chi)$/.test(p)) ||
+        !ha(n + 1, /^(NOUN|ADJ|PRE|ADV)/) ||
+        /^(fatto|detto)$/.test(b) ||
+        (/^(il|lo|la|i|gli|le|l'|un|uno|una|un'|tutto|tutti|tutta|tutte|che)$/.test(w(n + 2)) && !ha(n - 1, /^PRE/)))
+    ) {
+      di(n, n, 'ha', "Verbo avere: vuole l'acca.", 'V');
+      continue;
+    }
+    if (a === 'ai' && ms(n + 1)) {
+      di(n, n, 'hai', "Verbo avere: vuole l'acca.", 'V');
+      continue;
+    }
+    if (
+      a === 'anno' &&
+      ms(n + 1) &&
+      !/^(passato|finito|iniziato|trascorso|appena|nuovo|scorso)$/.test(b) &&
+      !DETER.has(p) &&
+      k(n - 1).t !== 'd'
+    ) {
+      di(n, n, 'hanno', "Verbo avere: vuole l'acca.", 'V');
+      continue;
+    }
+    if (
+      a === 'o' &&
+      ms(n + 1) &&
+      (/^(non|mi|ti|l'|lo|la|li|le|ci|vi|ne|io|gli|glielo|gliel')$/.test(p) || (ha(n - 1, /:inf\+/) && !ha(n - 1, PART)))
+    ) {
+      di(n, n, 'ho', "Verbo avere: vuole l'acca.", 'V');
+      continue;
+    }
+    if (
+      a === 'ha' &&
+      !/^(senso|valore|effetto|merito)$/.test(p) &&
+      ((ha(n + 1, /:inf\+/) && !nome(n + 1)) ||
+        (ha(n - 1, VERBO) &&
+          !CLIT.has(p) &&
+          /^(casa|scuola|letto|pranzo|cena|roma|me|te|lui|lei|noi|loro|lezione|piedi)$/.test(b)))
+    ) {
+      di(n, n, 'a', 'Qui è la preposizione, senza acca.');
+      continue;
+    }
+    if (a === 'hai' && /^(miei|tuoi|suoi|nostri|vostri)$/.test(b)) {
+      di(n, n, 'ai', 'Qui è la preposizione, senza acca.');
+      continue;
+    }
+    if (
+      a === 'hanno' &&
+      (/^(un|ogni|quest'|quell'|capod')$/.test(p) || (p === "l'" && /^(scorso|prossimo|dopo|nuovo)$/.test(b)))
+    ) {
+      di(n, n, 'anno', "L'anno del calendario si scrive senza acca.", 'O');
+      continue;
+    }
+    // ausiliare
+    if (tg(n).some((x) => x.l === 'avere' && FINITO.test(x.t))) {
+      const q = AVV.has(b) ? n + 2 : n + 1;
+      if (
+        ms(q) &&
+        !(w(q) === 'successo' && p !== 'mi' && p !== 'ti') &&
+        tg(q).some((x) => ESSERE.has(x.l) && PART.test(x.t)) &&
+        !tg(q).some((x) => PART.test(x.t) && !ESSERE.has(x.l))
+      ) {
+        di(n, n, essere(n), `«${k(q).x}» vuole l'ausiliare essere.`, 'V');
+        continue;
+      }
+      if (
+        ((p === 'mi' && a === 'ho') ||
+          (p === 'ti' && a === 'hai') ||
+          (p === 'si' && /^(ha|hanno)$/.test(a)) ||
+          (p === 'vi' && a === 'avete')) &&
+        ha(q, PART)
+      ) {
+        di(n, n, essere(n), "Con il riflessivo l'ausiliare è essere.", 'V');
+        continue;
+      }
+    }
+    if (
+      tg(n).some((x) => x.l === 'essere' && FINITO.test(x.t)) &&
+      !/^(sono|son|sia|siano)$/.test(a) &&
+      p !== 'si' &&
+      k(n - 1).x !== '-'
+    ) {
+      const q = AVV.has(b) ? n + 2 : n + 1,
+        pl = ha(n, /\+p$/),
+        sg = ha(n, /\+s$/);
+      if (
+        ha(q, PART) &&
+        !ha(q, /^(ADV|PRE)/) &&
+        (!nome(q) || /^(stat|mort|passat|uscit|entrat|partit|arrivat|venut|cadut|fatt|sedut|perdut|pers)[oaie]$/.test(w(q))) &&
+        pl !== sg
+      ) {
+        const s = ha(q, /part\+past\+s\+|^ADJ.*\+s$|^NOUN.*:s/),
+          l = ha(q, /part\+past\+p\+|^ADJ.*\+p$|^NOUN.*:p/),
+          v = tg(q).find((x) => PART.test(x.t));
+        if ((pl && s && !l) || (sg && l && !s)) {
+          const c = pl ? 'p' : 's';
+          di(
+            q,
+            q,
+            [L.forma(v.l, `part+past+${c}+m`), L.forma(v.l, `part+past+${c}+f`)],
+            `Con «${T.x}» il participio va al ${pl ? 'plurale' : 'singolare'}.`,
+            'V',
+          );
+        }
+      }
+    }
+    if (/^stat[oaie]$/.test(a)) {
+      const q = AVV.has(b) || /^(così|troppo|tanto)$/.test(b) ? n + 2 : n + 1,
+        x = tg(q),
+        g = { o: 'm+s', a: 'f+s', i: 'm+p', e: 'f+p' }[a.at(-1)];
+      if (
+        x.some((y) => /^ADJ:pos/.test(y.t)) &&
+        !ha(q, /^(ADV|PRE|DET|PRO|CON)/) &&
+        !ha(q, PART) &&
+        !x.some((y) => y.t.includes(g)) &&
+        !nome(q + 1)
+      ) {
+        const y = x.find((y) => /^ADJ:pos/.test(y.t)),
+          f = L.forma(y.l, 'ADJ:pos+' + g);
+        if (f && f !== w(q)) di(q, q, f, `Non concorda con «${T.x}».`);
+      }
+    }
+    // congiuntivo
+    if (a === 'se' && !/^(anche|stesso|per|che)$/.test(p) && !/^(stess[oaie]|medesim[oaie]|ne)$/.test(b)) {
+      let ind = false;
+      for (let q = n - 1; q >= n - 6 && q >= 0 && !fine(q); q--) if (tg(q).some((x) => CHIEDE.has(x.l))) ind = true;
+      const q = verbo(n + 1);
+      if (!ind && q > 0 && ha(q, /:cond\+/) && !ha(q, /:(ind|sub)\+/))
+        di(
+          q,
+          q,
+          muta(q, /cond\+pres/, 'sub+impf'),
+          "Dopo «se» ci va il congiuntivo; il condizionale sta nell'altra parte della frase.",
+          'V',
+        );
+    }
+    if (a === 'che') {
+      let r = n - 1;
+      if (AVV.has(w(r)) && !OPAGG.test(w(r))) r--;
+      const g = w(r),
+        op =
+          lem(r, OPIN) &&
+          ha(r, FINITO) &&
+          !/^(pensa|pensate|parete|voglia|immagina|immaginate)$/.test(g) &&
+          !(nome(r) && DETER.has(w(r - 1))),
+        z = w(r - 1) === 'un' ? r - 2 : r - 1,
+        ag =
+          OPAGG.test(g) &&
+          (/^(darsi|dispiace)$/.test(g) ||
+            (g === 'paura'
+              ? lem(r - 1, AVERE) && !DETER.has(w(r - 1))
+              : /^(speranza|impressione)$/.test(g)
+                ? w(r - 1) === "l'" || w(r - 1) === 'la'
+                : stop(z) || lem(z, ESS) || /^(non|sono|molto|davvero|proprio)$/.test(w(z)))),
+        cg =
+          !/^(la|una|il|alla|della|di)$/.test(w(r - 1)) &&
+          /^(prima|senza|meno|patto|condizione)$/.test(g) &&
+          (!/^(meno)$/.test(g) || w(r - 1) === 'a');
+      if (op || ag || cg) {
+        const q = verbo(n + 1);
+        if (q > 0 && indic(q) && !(ag && ha(q, /ind\+pres/) && /^(bello|brutto)$/.test(g)))
+          di(q, q, cong(q), `Dopo «${k(r).x} che» ci va il congiuntivo.`, 'V');
+      }
+    }
+    if (/^(affinché|benché|sebbene|purché|qualora|nonostante|malgrado)$/.test(a) || (a === 'come' && b === 'se')) {
+      const x = a === 'come' ? n + 2 : n + 1;
+      if (
+        !/^(nonostante|malgrado)$/.test(a) ||
+        (CLIT.has(b) && !(DETER.has(b) && ha(n + 2, /^(NOUN|ADJ)/))) ||
+        (ha(n + 1, FINITO) && !ha(n + 1, /^(ADJ|NOUN|DET|PRE)/))
+      ) {
+        const q = verbo(x);
+        if (q > 0 && (indic(q) || (a === 'come' && ha(q, /:cond/))))
+          di(
+            q,
+            q,
+            ha(q, /:cond/) ? muta(q, /cond\+pres/, 'sub+impf') : cong(q),
+            `Dopo «${a === 'come' ? 'come se' : a}» ci va il congiuntivo.`,
+            'V',
+          );
+      }
+    }
+    // soggetto e verbo
+    if (
+      /^(io|tu|lui|lei|noi|voi|loro)$/.test(a) &&
+      (stop(n - 1) || /^(che|ma|se|quando|perché|però|quindi|poi|mentre|anche)$/.test(p))
+    ) {
+      let q = n + 1;
+      if ((a === 'noi' && b === 'si') || (b === 'non' && w(n + 2) === 'è' && w(n + 3) === 'che')) q = N;
+      while (CLIT.has(w(q)) || /^(già|sempre|mai|ancora)$/.test(w(q))) q++;
+      const pers = { io: '1+s', tu: '2+s', lui: '3+s', lei: '3+s', noi: '1+p', voi: '2+p', loro: '3+p' }[a];
+      if (
+        tg(q).length &&
+        tg(q).every((x) => VERBO.test(x.t) && /\+[123]\+[sp]$/.test(x.t)) &&
+        !tg(q).some((x) => x.t.endsWith(pers)) &&
+        !/^(sia|vada|faccia|abbia)$/.test(w(q))
+      )
+        di(q, q, muta(q, /[123]\+[sp]$/, pers).slice(0, 2), `Il verbo non concorda con «${a}».`, 'V');
+    }
+    // articoli: forma davanti alla parola, genere e numero
+    if (
+      GN[a] &&
+      w(n + 1) &&
+      !(a === 'dei' && p === 'gli') &&
+      !(a === 'dai' && (CLIT.has(p) || /^(tu|che|se|quando)$/.test(p))) &&
+      !(k(n + 1).x.length > 1 && k(n + 1).x === k(n + 1).x.toUpperCase())
+    ) {
+      const f = FAM.findIndex((F) => F.includes(a)),
+        gn = GN[a],
+        gi = b,
+        tt = tg(n + 1).filter((x, i, A) => !(f > 8 && VERBO.test(x.t) && A.some((y) => /^NOUN/.test(y.t)))),
+        soloN = tt.length && tt.every((x) => /^(NOUN|ADJ)/.test(x.t)),
+        N1 = tt.length && tt.every((x) => /^NOUN/.test(x.t)),
+        bg = k(n + 1).x[0] !== k(n + 1).x[0].toLowerCase();
+      const G = new Set(
+        tt.flatMap((x) => {
+          let m;
+          if ((m = /^NOUN-([MF]):([sp])/.exec(x.t))) return [m[1].toLowerCase() + m[2]];
+          if ((m = /^(?:ADJ|DET|PRO|ART)[^+:]*:.*?([mf])\+([sp])/.exec(x.t))) return [m[1] + m[2]];
+          return [];
+        }),
+      );
+      if (a === 'un' && vocale(gi) && G.has('fs') && !G.has('ms') && !b.endsWith("'")) {
+        di(n, n + 1, "un'" + k(n + 1).x, "Davanti a un femminile «un» vuole l'apostrofo.");
+        n++;
+        continue;
+      }
+      if ((f === 0 || (f > 1 && f < 8) ? N1 : soloN) && !bg && !INVAR.test(gi) && G.size && !G.has(gn)) {
+        const g = [...G],
+          o = g.find((x) => x[0] === gn[0]) || g[0],
+          c = art(f, o, gi),
+          y = c.endsWith("'"),
+          alt = g
+            .filter((x) => x[0] === gn[0] && x[1] !== gn[1])
+            .map(() => L.forma(tt[0].l, `NOUN-${gn[0].toUpperCase()}:${gn[1]}`))
+            .filter(Boolean)
+            .map((x) => T.x + ' ' + x);
+        if (c || alt.length) {
+          di(n, n + 1, [c && c + (y ? '' : ' ') + k(n + 1).x, ...alt], `«${T.x}» e «${k(n + 1).x}» non concordano.`);
+          continue;
+        }
+      }
+      if (
+        f < 8 &&
+        gn[0] === 'm' &&
+        /^(il|lo|i|gli|un|uno|del|dello|dei|degli|al|allo|ai|agli|dal|dallo|dai|dagli|nel|nello|nei|negli|sul|sullo|sui|sugli|quel|quello|quei|quegli)$/.test(
+          a,
+        )
+      ) {
+        const c = art(f, gn, gi),
+          sic = /^(il|i|del|dei|al|ai|dal|dai|nel|nei|sul|sui|un|quel|quei)$/.test(a);
+        if (
+          c !== a &&
+          (sic
+            ? L.ok(gi) &&
+              !(/^(un)$/.test(a) && vocale(gi)) &&
+              !/^(io|uno|una|un|un'|il|la|le|lo|gli|altri|essi|i|x|y|\w)$/.test(gi)
+            : N1 && G.has(gn))
+        ) {
+          di(n, n + 1, c + (c.endsWith("'") ? '' : ' ') + k(n + 1).x, `Davanti a «${k(n + 1).x}» ci va «${usa(c)}».`);
+          continue;
+        }
+      }
+      if (/^(la|una|della|alla|dalla|nella|sulla|quella)$/.test(a) && N1 && gi[0] !== 'h' && G.has('fs') && vocale(gi) && !bg) {
+        const c = art(f, 'fs', gi);
+        di(n, n + 1, c + k(n + 1).x, 'Davanti a vocale si elide.', 'C');
+        continue;
+      }
+    }
+    if (/^(un|nessun|qualcun|alcun|ciascun|buon)'$/.test(a)) {
+      const G = tg(n + 1);
+      if (G.length && !G.some((x) => /^NOUN-F|[+:]f\+/.test(x.t)) && G.some((x) => /^NOUN-M|[+:]m\+/.test(x.t))) {
+        di(n, n + 1, a.slice(0, -1) + ' ' + k(n + 1).x, "Davanti a un maschile non vuole l'apostrofo.", 'O');
+        n++;
+        continue;
+      }
+    }
+    if (/^(qualche|ogni)$/.test(a) && tg(n + 1).length && tg(n + 1).every((x) => /^NOUN-[MF]:p/.test(x.t)))
+      di(
+        n + 1,
+        n + 1,
+        tg(n + 1).map((x) => L.forma(x.l, x.t.replace(':p', ':s'))),
+        `«${maiu(a)}» vuole il singolare.`,
+      );
+    if (a === 'più' && /^(meglio|peggio|migliore|migliori|peggiore|peggiori|maggiore|maggiori|minore|minori)$/.test(b))
+      di(n, n + 1, b, 'Doppio comparativo: «più» è già compreso.');
+    if (a === 'a' && ((b === 'me' && w(n + 2) === 'mi') || (b === 'te' && w(n + 2) === 'ti')))
+      di(n, n + 2, 'a ' + b, 'Pronome doppio: ne basta uno.', 'C');
+    // virgola prima di «ma» quando unisce due frasi con verbo
+    if (a === 'ma' && n > 4 && k(n - 1).t === 'w') {
+      let q = n - 1,
+        v = 0,
+        c = 0;
+      while (q >= 0 && !stop(q)) {
+        if (ha(q, FINITO) && !ha(q, /^(NOUN|ADJ|PRE|ART)/)) v++;
+        q--;
+        c++;
+      }
+      if (v && c > 3 && verbo(n + 1, 4) > 0) {
+        const i = k(n - 1).j;
+        R.push({ i, j: T.j, s: [', ' + T.x], m: 'Due frasi unite da «ma»: serve la virgola.', c: 'P' });
+      }
+    }
+    // parole sconosciute
+    if (!caps && a.length > 1 && !/(.)\1\1/.test(a) && !/^(a?h+a+)+h?$|^(eh)+e?$/.test(a) && !ELISE.has(a) && !TRONCHE.has(a)) {
+      const c = a.replace(/'$/, '');
+      if (!L.ok(T.x.replace(/['’]$/, '')) && !(a.endsWith("'") && [...'aeio'].some((z) => L.ok(c + z)))) {
+        if (grande && !inizio) continue;
+        const s = L.vicine(c),
+          acc = s.some((x) => L.piatta(x) === L.piatta(c));
+        if (!noti(a, acc) && !(grande && !s.length))
+          di(n, n, a.endsWith("'") ? s.map((x) => x + "'") : s, 'Parola che non trovo nel dizionario.', 'O');
+      }
+    }
+  }
+  // frasi lunghissime, paragrafi senza chiusura, parentesi
+  for (const m of testo.matchAll(/[^\n]+/g)) {
+    const r = m[0].trimEnd();
+    if (!r) continue;
+    const par = r.match(/\S+/g).length,
+      u = r.at(-1);
+    if (par > 7 && r !== r.toUpperCase() && /[A-Za-zÀ-ÿ\d]/.test(u)) {
+      const i = m.index + r.length,
+        s = /\S+$/.exec(r)[0];
+      R.push({ i: i - s.length, j: i, s: [s + '.'], m: 'Il paragrafo finisce senza punto.', c: 'P' });
+    }
+    for (const f of r.matchAll(/[^.!?;]+/g)) {
+      const n = (f[0].match(/\S+/g) || []).length;
+      if (n > 60) {
+        const t = f[0].trimStart(),
+          i = m.index + f.index + f[0].length - t.length;
+        R.push({
+          i,
+          j: i + /^\S+/.exec(t)[0].length,
+          s: [],
+          m: `Frase di ${n} parole senza un punto: valuta di spezzarla.`,
+          c: 'C',
+        });
+      }
+    }
+    const ap1 = r.split('(').length - r.replace(/[:;]-?[()]/g, '').split(')').length,
+      ch = r.replace(/[:;]-?[()]/g, '');
+    if (ch.split('(').length > ch.split(')').length) {
+      const i = m.index + r.lastIndexOf('(');
+      R.push({ i, j: i + 1, s: [], m: 'Parentesi aperta e mai chiusa.', c: 'P' });
+    }
+  }
+  for (const m of testo.matchAll(/(?<=\S) {2,}(?=\S)/g))
+    if (!spazi.some((x) => x.j === m.index + m[0].length)) spazi.push({ i: m.index, j: m.index + m[0].length, s: ' ' });
+  const pr = { G: 0, V: 0, O: 1, P: 2, C: 3 };
+  R.sort((a, b) => pr[a.c] - pr[b.c] || a.i - b.i);
+  const B = [];
+  for (const r of R)
+    if (!B.some((x) => x.i < r.j && r.i < x.j && !(x.m.startsWith('Frase di') || r.m.startsWith('Frase di')))) B.push(r);
+  return { voci: B.sort((a, b) => a.i - b.i), spazi: spazi.sort((a, b) => a.i - b.i) };
+}
+return{creaLessico,correggi,MARCHE}})();
+/* rilettura: segnalazioni del correttore, una scheda per volta da accettare o lasciare */
+let lessico,
+  miei,
+  ril = null;
+const prendiLessico = async () => (lessico ??= creaLessico(new Uint8Array(await (await fetch('lessico.bin')).arrayBuffer())));
+const forma = (w) => w.toLowerCase().replace(/’/g, "'");
+const nota = (w0, acc) => {
+  const w = forma(w0);
+  if (miei.has(w)) return true;
+  if (acc) return false;
+  let n = 0;
+  const re = new RegExp(`(?<![a-zà-ÿ])${RX(w).replace(/'/g, "['’]")}(?![a-zà-ÿ])`, 'i');
+  for (const [d, t] of txt) if (d !== cur && re.test(t) && ++n > 2) return true;
+  return false;
+};
+function chiudiRil() {
+  if (!ril) return;
+  ril = null;
+  $('#cor').replaceChildren();
+  $('#page').classList.remove('ril');
+  $('#rl').textContent = 'Rileggi';
+}
+// parole insegnate al correttore: si leggono dall'archivio solo quando servono
+async function leMie() {
+  if (miei) return miei;
+  const M = new Set();
+  try {
+    const v = await get('voc');
+    if (v) for (const w of JSON.parse(await chiaro(key, v, 'parole'))) M.add(w);
+  } catch {}
+  return (miei ??= M);
+}
+const salvaMie = () => inCoda(async () => set('voc', await cifra(key, JSON.stringify([...miei]), 'parole'))).catch(() => {});
+// dal backup: si aggiungono a quelle che ci sono gia'
+async function prendiParole(r) {
+  if (!r.j.voc) return;
+  try {
+    const P = JSON.parse(await chiaro(r.k, r.j.voc, 'parole')),
+      M = await leMie(),
+      n = M.size;
+    for (const w of P) if (typeof w === 'string') M.add(w);
+    if (M.size > n) await salvaMie();
+  } catch {}
+}
+async function rileggi() {
+  if (ril) return chiudiRil();
+  const T = $('#tx');
+  if (!T.value.trim()) return;
+  T.blur();
+  await salvaOra();
+  $('#rl').textContent = 'Leggo...';
+  await leMie();
+  try {
+    await prendiLessico();
+  } catch {
+    $('#rl').textContent = 'Rileggi';
+    return void (await ask({
+      t: 'Manca il dizionario',
+      p: 'Apri il diario una volta con la rete: poi il correttore funziona anche senza.',
+    }));
+  }
+  await new Promise((r) => setTimeout(r));
+  if (vista !== 'page' || !key) return;
+  const { voci, spazi } = correggi(T.value, lessico, nota);
+  ril = { voci: voci.map((v) => ({ ...v })), spazi };
+  disegnaRil();
+  $('#page').classList.add('ril');
+  $('#rl').textContent = 'Chiudi';
+  $('#cor').scrollTop = 0;
+}
+// sostituisce un pezzo di testo e sposta le segnalazioni che vengono dopo
+function cambiaTesto(i, j, s) {
+  const T = $('#tx'),
+    d = s.length - (j - i);
+  T.value = T.value.slice(0, i) + s + T.value.slice(j);
+  for (const v of [...ril.voci, ...ril.spazi])
+    if (v.i >= j && !(v.i === i && v.j === j)) {
+      v.i += d;
+      v.j += d;
+    }
+  conta();
+  salvaOra();
+}
+function applica(v, s) {
+  v.era = $('#tx').value.slice(v.i, v.j);
+  v.ora = s;
+  const i = v.i;
+  cambiaTesto(v.i, v.j, s);
+  v.i = i;
+  v.j = i + s.length;
+  disegnaRil();
+}
+function annulla(v) {
+  if (v.ora !== undefined) {
+    const i = v.i,
+      e = v.era;
+    cambiaTesto(v.i, v.j, e);
+    v.i = i;
+    v.j = i + e.length;
+  }
+  delete v.ora;
+  delete v.via;
+  disegnaRil();
+}
+async function impara(v) {
+  const w = forma($('#tx').value.slice(v.i, v.j));
+  for (const x of ril.voci) if (forma($('#tx').value.slice(x.i, x.j)) === w) x.via = 1;
+  miei.add(w);
+  disegnaRil();
+  await salvaMie();
+}
+function sistemaSpazi() {
+  const L = [...ril.spazi].sort((a, b) => b.i - a.i);
+  ril.spazi = [];
+  for (const x of L) cambiaTesto(x.i, x.j, x.s);
+  disegnaRil();
+}
+function disegnaRil() {
+  const t = $('#tx').value,
+    A = ril.voci,
+    resta = A.filter((v) => v.ora === undefined && !v.via).length + (ril.spazi.length ? 1 : 0),
+    y = $('#cor').scrollTop,
+    B = (x, f, c = '') => el('button', { className: c, textContent: x, onclick: f });
+  const righe = [
+    el('h2', {
+      textContent: resta ? quanti(resta, 'cosa', 'cose') + ' da rivedere' : A.length ? 'Riletto tutto' : 'Niente da segnalare',
+    }),
+  ];
+  if (!A.length && !ril.spazi.length)
+    righe.push(
+      el('p', {
+        className: 'mo',
+        textContent: 'Controllo parole, accenti, concordanze, verbi e punteggiatura. Il senso delle frasi resta a te.',
+      }),
+    );
+  if (ril.spazi.length)
+    righe.push(
+      el(
+        'article',
+        {},
+        el('small', { textContent: 'Punteggiatura' }),
+        el('p', {
+          className: 'mo',
+          textContent: `${quanti(ril.spazi.length, 'spazio', 'spazi')} da sistemare: doppi, mancanti o prima di una virgola o di un punto.`,
+        }),
+        el('div', { className: 'sg' }, B('Sistema', sistemaSpazi, 'si')),
+      ),
+    );
+  for (const v of A) {
+    const a = Math.max(0, t.lastIndexOf('\n', v.i - 1) + 1, v.i - 60),
+      z = t.indexOf('\n', v.j),
+      fz = z < 0 ? t.length : z,
+      b = v.j + 50 >= fz ? fz : Math.max(v.j, t.lastIndexOf(' ', v.j + 50)),
+      pre = (a > 0 && t[a - 1] !== '\n' ? '...' : '') + t.slice(a, v.i).replace(a > 0 && t[a - 1] !== '\n' ? /^\S*\s/ : /^$/, ''),
+      fatto = v.ora !== undefined || v.via;
+    const fr = el(
+      'button',
+      {
+        className: 'fr',
+        ariaLabel: 'Mostra nel testo',
+        onclick() {
+          const { i, j } = v;
+          chiudiRil();
+          $('#tx').setSelectionRange(i, j);
+          vaiA(i);
+        },
+      },
+      pre,
+      el(v.ora !== undefined ? 'b' : 's', { textContent: t.slice(v.i, v.j) }),
+      t.slice(v.j, b) + (b < t.length && t[b] !== '\n' ? '...' : ''),
+    );
+    righe.push(
+      el(
+        'article',
+        { className: fatto ? 'ok' : '' },
+        el('small', { textContent: MARCHE[v.c] }),
+        fr,
+        ...(fatto ? [] : [el('p', { className: 'mo', textContent: v.m })]),
+        el(
+          'div',
+          { className: 'sg' },
+          ...(fatto
+            ? [B('Annulla', () => annulla(v))]
+            : [
+                ...v.s.map((s) => B(s.trim() || s, () => applica(v, s), 'si')),
+                B('Lascia così', () => {
+                  v.via = 1;
+                  disegnaRil();
+                }),
+                ...(v.m.startsWith('Parola che non') ? [B('È giusta', () => impara(v))] : []),
+              ]),
+        ),
+      ),
+    );
+  }
+  $('#cor').replaceChildren(...righe);
+  $('#cor').scrollTop = y;
+}
+$('#rl').onclick = rileggi;
+
+/* backup */
+const mobile =
+  /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+async function dai(nome, s, tipo) {
+  if (mobile)
+    for (const ty of [tipo, 'text/plain']) {
+      const f = new File([s], nome, { type: ty });
+      if (!navigator.canShare?.({ files: [f] })) continue;
+      for (let i = 2; i--;)
+        try {
+          await navigator.share({ files: [f] });
+          return true;
+        } catch (e) {
+          if (e.name === 'AbortError') return false;
+          // iOS condivide solo subito dopo un tocco: se e' passato troppo tempo ne chiede un altro
+          if (e.name !== 'NotAllowedError' || !i) break;
+          const r = await ask({
+            t: 'File pronto',
+            p: 'Tocca Condividi, poi scegli Save to Files.',
+            b: [
+              ['ok', 'Condividi', 1],
+              ['no', 'Annulla'],
+            ],
+          });
+          if (r.v !== 'ok') return false;
+        }
+    }
+  const u = URL.createObjectURL(new Blob([s], { type: tipo })),
+    a = el('a', { href: u, download: nome });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 6e4);
+  if (!mobile) return true;
+  // sul telefono lo scaricamento puo' fallire in silenzio: conta solo se il file c'e'
+  const r = await ask({
+    t: 'Controlla il file',
+    p: `Apri Files, cartella Downloads, e cerca ${nome}.`,
+    b: [
+      ['ok', "Il file c'è", 1],
+      ['no', 'Non lo trovo'],
+    ],
+  });
+  return r.v === 'ok';
+}
+async function salvaBackup() {
+  await salvaOra();
+  if (await sospesi()) return;
+  const voc = (await get('voc').catch(() => null)) || undefined,
+    s = JSON.stringify({ app: 'diario', v: 2, creato: new Date().toISOString(), lock, voc, days: Object.fromEntries(enc) }),
+    m0 = meta;
+  // ogni salvataggio sostituisce meta: se e' cambiato, il backup e' gia' indietro
+  if (await dai(`diario-backup-${oggi()}.json`, s, 'application/json'))
+    await inCoda(async () => {
+      const n = { ...meta, bk: oggi(), dirty: meta !== m0 };
+      await set('state', n);
+      meta = n;
+    }).catch(() => {});
+  segno();
+  if (vista === 'opt') opzioni();
+}
+const scegli = (acc) =>
+  new Promise((ok) => {
+    const i = el('input', { type: 'file', accept: acc });
+    i.style.display = 'none';
+    document.body.append(i);
+    i.onchange = () => {
+      ok(i.files[0]);
+      i.remove();
+    };
+    i.oncancel = () => {
+      ok();
+      i.remove();
+    };
+    i.click();
+  });
+async function leggiBackup() {
+  const f = await scegli('.json,.txt,application/json,text/plain');
+  if (!f) return;
+  let j;
+  try {
+    j = JSON.parse(await f.text());
+    if (j.app !== 'diario' || j.v !== 2 || !(j.lock?.it <= 5e6) || !j.days) throw 0;
+  } catch {
+    await ask({ t: 'File sbagliato', p: 'Questo non è un backup del diario.' });
+    return;
+  }
+  for (let m = ''; ;) {
+    const r = await ask({
+      t: 'Carica backup',
+      p: `${m}Backup del ${corto(iso(new Date(j.creato)))}. Scrivi il codice che usavi quel giorno.`,
+      f: [['cur', 'Codice']],
+      b: [
+        ['ok', 'Carica', 1],
+        ['no', 'Annulla'],
+      ],
+    });
+    if (r.v !== 'ok') return;
+    try {
+      return { j, k: await svolgi(j.lock, r.cur), cod: r.cur };
+    } catch {
+      m = 'Codice sbagliato. ';
+    }
+  }
+}
+// per ogni giorno: se una versione contiene gia' l'altra basta quella, altrimenti decide l'utente
+async function caricaBackup() {
+  const r = await leggiBackup();
+  if (!r) return;
+  await salvaOra();
+  if (await sospesi()) return;
+  const L = [],
+    D = [];
+  let lette = 0,
+    rov = 0;
+  for (const [d, o] of Object.entries(r.j.days)) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(d)) continue;
+    let t = '';
+    if (!o?.x || !buono(o))
+      try {
+        t = await chiaro(r.k, o, giorno(d, o.m));
+        lette++;
+      } catch {
+        rov++;
+        continue;
+      }
+    const mio = enc.get(d),
+      q = testo(d),
+      nuova = !mio || rotti.has(d) || o.m > mio.m;
+    if (q === t) continue;
+    if (!q) nuova && L.push([d, t, o.m]);
+    else if (t && (nuova ? t.includes(q) : q.includes(t))) nuova && L.push([d, t, o.m]);
+    else if (t || nuova) D.push({ d, t, q, m: o.m, nuova });
+  }
+  if (D.length) {
+    // C = giorni cancellati nel backup dopo l'ultima modifica fatta qui
+    const [C, T] = [D.filter((x) => !x.t), D.filter((x) => x.t)].map((L) => L.map((x) => corto(x.d))),
+      E = (L) => L.slice(0, 6).join(', ') + (L.length > 6 ? ' e altre' : ''),
+      v = await ask({
+        t: T.length ? 'Versioni diverse' : 'Pagine cancellate',
+        p: [
+          T.length && `${quanti(T.length, 'pagina è diversa', 'pagine sono diverse')} tra il backup e questo diario: ${E(T)}.`,
+          C.length &&
+            `${quanti(C.length, 'pagina è scritta', 'pagine sono scritte')} qui ma ${C.length === 1 ? 'risulta cancellata' : 'risultano cancellate'} nel backup: ${E(C)}.` +
+              (T.length ? ' Con "Tieni entrambe" il testo resta, con "Tieni le più recenti" si cancella.' : ''),
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+        b: [
+          ['tutte', T.length ? 'Tieni entrambe' : 'Tieni il testo', 1],
+          ['nuove', T.length ? 'Tieni le più recenti' : 'Cancella anche qui'],
+          ['no', 'Annulla'],
+        ],
+      });
+    if (v.v === 'no') return;
+    for (const x of D)
+      if (v.v === 'nuove') x.nuova && L.push([x.d, x.t, x.m]);
+      else if (x.t) {
+        const [a, b] = x.nuova ? [x.t, x.q] : [x.q, x.t];
+        L.push([x.d, `${a}\n\n[Altra versione]\n${b}`]);
+      }
+  }
+  try {
+    const n = await inCoda(() => mettiTanti(L));
+    await prendiParole(r);
+    await ask({
+      t: 'Backup letto',
+      p:
+        `Pagine leggibili nel backup: ${lette}.\n` +
+        (n ? `Pagine aggiornate qui: ${n}.` : 'Il diario era già aggiornato.') +
+        (rov ? `\nPagine rovinate nel backup, saltate: ${rov}.` : ''),
+    });
+  } catch {
+    await ask({ t: 'Ripristino non riuscito', p: 'Il telefono non riesce a salvare. Il diario è rimasto come prima.' });
+  }
+  opzioni();
+}
+
+/* import da Google Docs (.docx) o testo */
+async function docx(buf) {
+  const v = new DataView(buf),
+    u = new Uint8Array(buf);
+  let e = buf.byteLength - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw 0;
+  let p = v.getUint32(e + 16, true);
+  for (let i = v.getUint16(e + 10, true); i--;) {
+    const nl = v.getUint16(p + 28, true),
+      nome = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    if (nome === 'word/document.xml') {
+      const m = v.getUint16(p + 10, true),
+        cs = v.getUint32(p + 20, true),
+        lo = v.getUint32(p + 42, true),
+        s = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true),
+        d = u.subarray(s, s + cs);
+      const x = m
+        ? await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()
+        : new TextDecoder().decode(d);
+      const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
+        D = new DOMParser().parseFromString(x, 'application/xml'),
+        out = [];
+      for (const P of D.getElementsByTagNameNS(W, 'p')) {
+        let s = '';
+        for (const n of P.getElementsByTagNameNS(W, '*')) {
+          if (n.localName === 't') s += n.textContent;
+          else if (n.localName === 'tab' && n.parentNode.localName === 'r') s += ' ';
+          else if (n.localName === 'br') s += '\n';
+        }
+        out.push(...s.split('\n'));
+      }
+      return out;
+    }
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  throw 0;
+}
+const reG = "(?:(lun|mar|mer|gio|ven|sab|dom)[a-zìi]*['’.,]*\\s+)?",
+  reM = '(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)[a-z]*\\.?';
+const RD = [
+  new RegExp('^\\W*' + reG + '(\\d{1,2})\\s*[°º]?\\s+' + reM + "(?:\\s*,?\\s*['’]?(\\d{4}|\\d{2})(?!\\d|[:.]\\d))?", 'i'),
+  new RegExp('^\\W*' + reG + '(\\d{1,2})[/.-](\\d{1,2})(?:[/.-](\\d{4}|\\d{2}))?(?![\\d/])', 'i'),
+];
+function testa(l) {
+  for (const [i, re] of RD.entries()) {
+    const m = re.exec(l);
+    if (!m) continue;
+    const g = +m[2],
+      M = i
+        ? +m[3]
+        : ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'].indexOf(m[3].toLowerCase()) + 1;
+    if (g < 1 || g > 31 || M < 1 || M > 12) continue;
+    const r = l.slice(m[0].length),
+      sep = /^\s*[:,;.–—-]+\s*/.exec(r);
+    if (
+      r.trim() &&
+      !sep &&
+      !/^\s+(?:ore\s+)?\d{1,2}[:.]\d\d\b/i.test(r) &&
+      !(r.trim().length <= 24 && !/[.!?]$/.test(r.trim()) && m[1])
+    )
+      continue;
+    if (i && r.trim() && !sep) continue;
+    return {
+      g,
+      M,
+      Y: m[4] ? +m[4] + (m[4].length === 2 ? 2000 : 0) : null,
+      w: m[1] ? ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'].indexOf(m[1].toLowerCase()) : null,
+      r: r.slice(sep ? sep[0].length : 0).trim(),
+    };
+  }
+}
+function dividi(righe) {
+  const E = [];
+  let pre = 0;
+  for (const l of righe) {
+    const h = testa(l.trim());
+    if (h) E.push({ ...h, t: h.r ? [h.r] : [] });
+    else if (E.length) E.at(-1).t.push(l);
+    else if (l.trim()) pre++;
+  }
+  const O = oggi(),
+    val = (Y, e) => {
+      const d = new Date(Y, e.M - 1, e.g, 12);
+      return d.getDate() === e.g && iso(d) <= O && (e.w === null || d.getDay() === e.w) ? iso(d) : null;
+    };
+  let su = 0;
+  for (let i = 1; i < E.length; i++) {
+    const a = E[i - 1].M * 31 + E[i - 1].g,
+      b = E[i].M * 31 + E[i].g;
+    su += Math.sign(b - a);
+  }
+  const ord = su < 0 ? E : [...E].reverse();
+  let max = O;
+  for (const e of ord) {
+    if (e.Y) {
+      e.d = val(e.Y, { ...e, w: null });
+      if (e.d) max = e.d;
+      continue;
+    }
+    for (let Y = +max.slice(0, 4); Y > +max.slice(0, 4) - 8; Y--) {
+      const d = val(Y, e);
+      if (d && d <= max) {
+        e.d = d;
+        max = d;
+        break;
+      }
+    }
+  }
+  const G = new Map();
+  let bad = 0;
+  for (const e of E) {
+    const t = e.t
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    if (!e.d) {
+      bad++;
+      continue;
+    }
+    if (t) G.set(e.d, G.has(e.d) ? G.get(e.d) + '\n\n' + t : t);
+  }
+  return { G, pre, bad };
+}
+async function importa() {
+  const f = await scegli('.docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain');
+  if (!f) return;
+  let R;
+  try {
+    R = /\.docx$/i.test(f.name) ? await docx(await f.arrayBuffer()) : (await f.text()).split(/\r?\n/);
+  } catch {
+    return void (await ask({ t: 'Non riesco a leggerlo', p: 'Serve il file Word (.docx) scaricato da Google Docs.' }));
+  }
+  const { G, pre, bad } = dividi(R.map((x) => x.normalize('NFC'))),
+    K = [...G.keys()].sort();
+  if (!K.length)
+    return void (await ask({
+      t: 'Nessuna data trovata',
+      p: 'Ogni giornata deve iniziare con una riga di data, per esempio "12 marzo 2026" o "12/03/26".',
+    }));
+  const r = await ask({
+    t: 'Importa',
+    p:
+      `Giornate trovate: ${K.length}\nPrima: ${lungo(K[0])}\nUltima: ${lungo(K.at(-1))}` +
+      (pre ? `\nRighe prima della prima data, non importate: ${pre}` : '') +
+      (bad ? `\nDate non valide, non importate: ${bad}` : '') +
+      `\n\nLa prima inizia così:\n"${G.get(K[0]).slice(0, 90)}"`,
+    b: [
+      ['ok', 'Importa', 1],
+      ['no', 'Annulla'],
+    ],
+  });
+  if (r.v !== 'ok') return;
+  await salvaOra();
+  if (await sospesi()) return;
+  try {
+    const n = await inCoda(() =>
+      mettiTanti(
+        // pagina nuova: vale come scritta quel giorno, cosi' una correzione fatta altrove risulta piu' recente
+        K.filter((d) => !testo(d).includes(G.get(d))).map((d) =>
+          enc.has(d)
+            ? [d, testo(d) ? G.get(d) + '\n\n' + testo(d) : G.get(d)]
+            : [d, G.get(d), Math.min(Date.now(), day(d).getTime())],
+        ),
+      ),
+    );
+    await ask({ t: 'Fatto', p: `Pagine aggiunte: ${n}. Adesso salva un backup.` });
+  } catch {
+    await ask({ t: 'Importazione non riuscita', p: 'Il telefono non riesce a salvare. Il diario è rimasto come prima.' });
+  }
+  opzioni();
+}
+async function esporta() {
+  const r = await ask({
+    t: 'Esporta testo',
+    p: 'Crea un file leggibile da chiunque, senza codice.',
+    b: [
+      ['ok', 'Esporta', 1],
+      ['no', 'Annulla'],
+    ],
+  });
+  if (r.v === 'ok')
+    await dai(
+      `diario-${oggi()}.txt`,
+      [...txt.keys()]
+        .sort()
+        .map((d) => lungo(d) + '\n\n' + txt.get(d))
+        .join('\n\n\n'),
+      'text/plain',
+    );
+}
+const LUNGO = 8,
+  debole = (c) =>
+    c.length < LUNGO
+      ? `Almeno ${LUNGO} caratteri.`
+      : /^\d+$/.test(c) && c.length < 14
+        ? 'Non solo numeri: chi trova un backup li proverebbe tutti in poco tempo.'
+        : '';
+async function cambia() {
+  for (let m = ''; ;) {
+    const r = await ask({
+      t: 'Cambia codice',
+      p: m || 'I backup già salvati si aprono solo con il codice vecchio.',
+      f: [
+        ['a', 'Codice nuovo'],
+        ['b', 'Ripeti il codice'],
+      ],
+      b: [
+        ['ok', 'Cambia', 1],
+        ['no', 'Annulla'],
+      ],
+    });
+    if (r.v !== 'ok') return;
+    if (debole(r.a)) {
+      m = debole(r.a);
+      continue;
+    }
+    if (r.a !== r.b) {
+      m = 'I due codici sono diversi.';
+      continue;
+    }
+    try {
+      await cambiaChiave(r.a);
+    } catch {
+      return void (await ask({
+        t: 'Codice non cambiato',
+        p: 'Il telefono non riesce a salvare. Vale ancora il codice di prima.',
+      }));
+    }
+    await ask({ t: 'Codice cambiato', p: 'Salva un backup nuovo.' });
+    return opzioni();
+  }
+}
+function opzioni() {
+  const g = giorniBk(),
+    B = (t, f, s) => el('button', { className: 'b' + (s ? ' s' : ''), textContent: t, onclick: f }),
+    pr = add(meta.bk || meta.start || oggi(), OGNI),
+    H = (t) => el('h2', { textContent: t });
+  const seg = (k, def, L) =>
+      el(
+        'div',
+        { className: 'seg' },
+        ...L.map(([v, t]) =>
+          el('button', {
+            className: 'b s' + ((ui[k] || def) === v ? ' on' : ''),
+            textContent: t,
+            onclick() {
+              ui[k] = v;
+              salvaUi();
+            },
+          }),
+        ),
+      ),
+    S = $('#os'),
+    y = $('#osc').scrollTop;
+  S.replaceChildren(
+    H('Backup'),
+    el('p', {
+      textContent:
+        'Ultimo: ' +
+        (meta.bk ? (g === 0 ? 'oggi' : g === 1 ? 'ieri' : `${g} giorni fa`) : 'mai') +
+        '. ' +
+        (scaduto() ? 'Va fatto adesso.' : meta.dirty ? `Il prossimo il ${corto(pr < oggi() ? oggi() : pr)}.` : 'Tutto salvato.'),
+    }),
+    el('div', { className: 'g' }, B('Salva backup', salvaBackup), B('Carica backup', caricaBackup, 1)),
+    H('Testo'),
+    seg('t', 'm', [
+      ['p', 'Piccolo'],
+      ['m', 'Medio'],
+      ['g', 'Grande'],
+    ]),
+    H('Diario'),
+    el(
+      'div',
+      { className: 'g' },
+      B('Importa da Google Docs', importa, 1),
+      B('Esporta tutto in testo', esporta, 1),
+      B('Cambia codice', cambia, 1),
+      B('Chiudi il diario', blocca, 1),
+    ),
+    el('p', {
+      className: 'cre',
+      textContent:
+        `Versione 10. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
+        'Emblemi: game-icons.net (Lorc, Delapouite e altri), licenza CC BY 3.0. Caratteri: IM Fell di Igino Marini, UnifrakturCook, Cutive Mono, licenza OFL. Correttore: lessico Morph-it! (Baroni, Zanchetta) e parole comuni dal progetto LanguageTool, LGPL 2.1; dizionario ortografico di Andrea Pescetti e PLIO, GPL 3.',
+    }),
+  );
+  $('#osc').scrollTop = y;
+}
+
+/* apertura e chiusura */
+async function blocca() {
+  // due giri: il secondo prende quello che si scrive mentre salva il primo
+  for (let i = 2; i--;) if (key) await salvaOra();
+  if (!key || (await sospesi())) return;
+  key = null;
+  foglio = null;
+  chiudiRil();
+  miei = null;
+  txt.clear();
+  enc.clear();
+  chiudi?.();
+  $('#tx').value = '';
+  $('#q').value = '';
+  $('#res').replaceChildren();
+  piega.clear();
+  umori.clear();
+  $('#ac').replaceChildren();
+  $('#anni').replaceChildren();
+  $('#gio').replaceChildren();
+  $('#sc2').replaceChildren();
+  $('#cas').replaceChildren();
+  filA = filM = '';
+  vai('lock');
+  porta();
+}
+let nuovo;
+function porta(m = '') {
+  if (!key) lascia();
+  nuovo = !lock;
+  $('#pw').value = $('#pw2').value = '';
+  $('#pw2').hidden = $('#have').hidden = !nuovo;
+  $('#pw').autocomplete = nuovo ? 'new-password' : 'current-password';
+  $('#pw').placeholder = nuovo ? 'Scegli un codice' : 'Codice';
+  $('#go').textContent = nuovo ? 'Crea il diario' : 'Apri';
+  $('#msg').textContent = m || (nuovo ? 'Almeno 8 caratteri, non solo numeri.' : '');
+  aggiorna();
+}
+async function entra() {
+  await carica();
+  cur = oggi();
+  mese = cur.slice(0, 7);
+  da = 'lib';
+  vai('lib');
+  navigator.storage?.persist?.();
+  if (rotti.size)
+    await ask({
+      t: 'Pagine rovinate',
+      p: `Non riesco a leggere: ${[...rotti].sort().map(corto).join(', ')}. Le altre sono a posto. Per recuperarle carica un backup da Backup e impostazioni.`,
+    });
+  if (scaduto()) {
+    const g = giorniBk(),
+      r = await ask({
+        t: 'Backup',
+        p: meta.bk ? `L'ultimo è di ${g} giorni fa.` : 'Non ne hai ancora fatto uno.',
+        b: [
+          ['ok', 'Salva adesso', 1],
+          ['no', 'Più tardi'],
+        ],
+      });
+    if (r.v === 'ok') await salvaBackup();
+  }
+}
+// diario nuovo: se nel frattempo ne esiste gia' uno (altra finestra) non lo tocca
+async function inizia(l, s, G = []) {
+  if (!(await occupa())) return void porta();
+  const gia = await get('lock');
+  if (gia) {
+    lock = gia;
+    porta('Qui esiste già un diario: aprilo con il suo codice.');
+    return false;
+  }
+  await tx(
+    ['days', 'meta'],
+    'readwrite',
+    (t) => {
+      for (const [d, o] of G) t.objectStore('days').put(o, d);
+      t.objectStore('meta').put(s, 'state');
+      t.objectStore('meta').put(l, 'lock');
+    },
+    0,
+  );
+  lock = l;
+  meta = s;
+  return true;
+}
+// una sola finestra aperta alla volta. La garanzia e' del browser (Web Locks): finche' una finestra ha il posto le altre non entrano
+const canale = 'BroadcastChannel' in window ? new BroadcastChannel(DB) : null;
+if (canale)
+  canale.onmessage = (e) => {
+    if (e.data === 'entro' && key) blocca();
+  };
+let lascia = () => {},
+  mio = false;
+// ms = quanto aspettare il posto; 0 = prenderselo
+const posto = (ms) =>
+  new Promise((ok) => {
+    const c = new AbortController();
+    let h, avuto;
+    if (ms) h = setTimeout(() => c.abort(), ms);
+    navigator.locks
+      .request(DB + '-aperto', ms ? { signal: c.signal } : { steal: true }, () => {
+        clearTimeout(h);
+        mio = avuto = true;
+        fermo = false;
+        ok(true);
+        return new Promise((r) => {
+          lascia = () => {
+            mio = false;
+            lascia = () => {};
+            r();
+          };
+        });
+      })
+      .catch((e) => {
+        if (!avuto) return ok(e.name !== 'AbortError'); // browser che non lo permette: si va avanti senza
+        lascia();
+        fermo = true;
+        blocca();
+      });
+  });
+async function occupa() {
+  if (mio || !navigator.locks) return true;
+  for (let ms = 4000; ;) {
+    canale?.postMessage('entro');
+    if (await posto(ms)) return true;
+    const r = await ask({
+      t: 'Diario già aperto',
+      p: "Un'altra finestra lo tiene aperto e non riesce a chiuderlo: forse ha un testo non salvato. Guarda prima lì.",
+      b: [
+        ['si', 'Riprova', 1],
+        ['forza', 'Apri qui lo stesso'],
+        ['no', 'Annulla'],
+      ],
+    });
+    if (r.v === 'no') return false;
+    ms = r.v === 'forza' ? 0 : 4000;
+  }
+}
+$('#lf').onsubmit = async (e) => {
+  e.preventDefault();
+  const c = $('#pw').value,
+    b = $('#go');
+  if (b.disabled) return;
+  if (nuovo) {
+    if (debole(c)) return ($('#msg').textContent = debole(c));
+    if (c !== $('#pw2').value) return ($('#msg').textContent = 'I due codici sono diversi.');
+  }
+  b.disabled = true;
+  $('#msg').textContent = 'Apro il diario...';
+  try {
+    if (nuovo) {
+      const k = await impK(rb(32)),
+        l = await avvolgi(k, c);
+      if (!(await inizia(l, { start: oggi(), dirty: false }))) return (b.disabled = false);
+      key = k;
+    } else {
+      const l = (lock = await get('lock')),
+        k = await svolgi(l, c);
+      if (!(await occupa())) {
+        porta();
+        return (b.disabled = false);
+      }
+      // l'altra finestra puo' aver salvato, o cambiato codice, mentre si chiudeva
+      lock = await get('lock');
+      if (lock.c !== l.c) throw new Error('il codice è cambiato in un’altra finestra, riprova.');
+      meta = (await get('state')) || {};
+      key = k;
+    }
+    $('#pw').blur();
+    $('#pw2').blur();
+    await entra();
+    $('#pw').value = $('#pw2').value = '';
+  } catch (x) {
+    key = null;
+    porta(x.name === 'OperationError' ? 'Codice sbagliato.' : 'Errore: ' + (x.message || x.name));
+  }
+  b.disabled = false;
+};
+$('#have').onclick = async () => {
+  const r = await leggiBackup();
+  if (!r) return;
+  const G = Object.entries(r.j.days).filter(([d, o]) => /^\d{4}-\d\d-\d\d$/.test(d) && buono(o));
+  try {
+    if (!(await inizia(r.j.lock, { start: oggi(), bk: iso(new Date(r.j.creato)), dirty: false }, G))) return;
+    key = r.k;
+    await prendiParole(r);
+    await entra();
+  } catch (x) {
+    key = null;
+    porta('Errore: ' + (x.message || x.name));
+  }
+};
+let via = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    via = Date.now();
+    salvaOra();
+  } else if ((raddrizza(), key)) {
+    if (Date.now() - via > BLOCCO) blocca();
+    else if (vista === 'lib') libreria();
+  }
+});
+addEventListener('pagehide', () => salvaOra());
+const VV = window.visualViewport;
+function misura() {
+  const a = $('#app');
+  if (VV && mobile) {
+    // senza una casella attiva la tastiera non c'e', anche se iOS da' ancora le misure di prima
+    const k =
+      /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) &&
+      (innerHeight - VV.height > 140 || document.documentElement.clientHeight - VV.height > 140);
+    document.body.classList.toggle('kb', k);
+    a.style.height = k ? VV.height + 'px' : '';
+    a.style.top = k ? VV.offsetTop + 'px' : '';
+    a.style.bottom = k ? 'auto' : '';
+  }
+}
+VV?.addEventListener('resize', misura);
+// chiusa la tastiera, iOS puo' lasciare la pagina spostata: si rimette a posto, due volte perche' l'animazione dura
+const raddrizza = () => {
+  misura();
+  if (mobile && !document.body.classList.contains('kb')) scrollTo(0, 0);
+};
+addEventListener('focusout', () => {
+  setTimeout(raddrizza, 150);
+  setTimeout(raddrizza, 500);
+});
+addEventListener('pageshow', raddrizza);
+VV?.addEventListener('scroll', () => {
+  if (document.body.classList.contains('kb')) $('#app').style.top = VV.offsetTop + 'px';
+});
+// versione nuova: si attiva tutta insieme e solo dal portone, mai con il diario aperto
+let agg;
+const aggiorna = () => {
+  if (!agg || key || $('#pw').value) return;
+  if (agg.waiting) agg.waiting.postMessage('avanti');
+  else agg.update().catch(() => {});
+};
+async function registra() {
+  const S = navigator.serviceWorker;
+  let c = S.controller;
+  S.addEventListener('controllerchange', () => {
+    if (c && !key && !$('#pw').value) location.reload();
+    c = S.controller;
+  });
+  agg = await S.register('sw.js');
+  if (agg.waiting) aggiorna();
+  agg.addEventListener('updatefound', () => {
+    const w = agg.installing;
+    w?.addEventListener('statechange', () => {
+      if (w.state === 'installed') aggiorna();
+    });
+  });
+}
+(async () => {
+  veste();
+  try {
+    await apri();
+    lock = await get('lock');
+    meta = (await get('state')) || {};
+    porta();
+  } catch {
+    porta('Questo browser non può salvare il diario.');
+    $('#go').disabled = true;
+  }
+  if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !lock)
+    await ask({
+      t: 'Prima mettilo nella Home',
+      p: 'In Safari: Share, poi Add to Home Screen. Apri il diario dalla nuova icona e crea lì il codice.\n\nQui nel browser i testi possono sparire.',
+      b: [['no', 'Voglio solo provarlo']],
+    });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && isSecureContext) registra().catch(() => {});
+})();
+
+</script></body></html>
