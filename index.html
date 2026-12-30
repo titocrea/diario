@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Diario</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-snahW06VrK6l7X1mBcbJOwDnaDdaiAoLzcMk79wZ1Cw='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jq6YqlZTjMbVlobqk6WtEsYnzZRDyfxTu8kehxo0wds='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diario"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0604"><meta name="format-detection" content="telephone=no">
@@ -1645,6 +1645,7 @@ const cambiaChiave = (cod) =>
       if ((await get('lock'))?.c !== l.c) throw e;
     }
     key = k;
+    sigillo = creaSigillo(cod);
     lock = l;
     meta = s;
     for (const [d, o] of D) enc.set(d, o);
@@ -3953,6 +3954,269 @@ function disegnaRil() {
 }
 $('#rl').onclick = rileggi;
 
+/* backup in PDF protetto dal codice del diario: AES-256 previsto dal formato PDF (revisione 6). Lo aprono Files su iPhone e i browser sul PC.
+   Oltre alle pagine leggibili contiene la copia cifrata del diario, quella che serve a rimettere tutto nell'app.
+   Catalogo in chiaro e livello di estensione dichiarato: senza, i lettori Apple mostrano pagine vuote */
+let sigillo = null; // chiavi del PDF, preparate quando si scrive il codice: il codice non resta in memoria
+const byte = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0)),
+  esa = (u) => '<' + [...u].map((b) => b.toString(16).padStart(2, '0')).join('') + '>',
+  unisciB = (...L) => {
+    const r = new Uint8Array(L.reduce((n, x) => n + x.length, 0));
+    let i = 0;
+    for (const x of L) {
+      r.set(x, i);
+      i += x.length;
+    }
+    return r;
+  };
+const kCbc = (k) => CR.importKey('raw', k, 'AES-CBC', false, ['encrypt']),
+  cbc = async (k, iv, b) => new Uint8Array(await CR.encrypt({ name: 'AES-CBC', iv }, k, b));
+// impronta del codice secondo ISO 32000-2, algoritmo 2.B
+async function improntaPdf(pw, sale, u) {
+  let K = new Uint8Array(await CR.digest('SHA-256', unisciB(pw, sale, u)));
+  for (let i = 1, E; ; i++) {
+    const a = unisciB(pw, K, u),
+      b = new Uint8Array(a.length * 64);
+    for (let j = 64; j--;) b.set(a, j * a.length);
+    E = (await cbc(await kCbc(K.subarray(0, 16)), K.subarray(16, 32), b)).subarray(0, b.length);
+    K = new Uint8Array(await CR.digest(['SHA-256', 'SHA-384', 'SHA-512'][E.subarray(0, 16).reduce((n, x) => n + x, 0) % 3], E));
+    if (i >= 64 && E.at(-1) <= i - 32) return K.subarray(0, 32);
+  }
+}
+async function creaSigillo(cod) {
+  const pw = utf(cod.normalize('NFKC')).subarray(0, 127),
+    f = rb(32),
+    z = new Uint8Array(16),
+    voce = async (u) => {
+      const s = rb(16),
+        k = await kCbc(await improntaPdf(pw, s.subarray(8), u));
+      return [unisciB(await improntaPdf(pw, s.subarray(0, 8), u), s), (await cbc(k, z, f)).subarray(0, 32)];
+    },
+    [U, UE] = await voce(new Uint8Array()),
+    [O, OE] = await voce(U),
+    k = await kCbc(f),
+    T = (await cbc(k, z, unisciB([252, 255, 255, 255, 255, 255, 255, 255], byte('Tadb'), rb(4)))).subarray(0, 16);
+  return {
+    k,
+    d:
+      '<</Filter/Standard/V 5/R 6/Length 256/P -4/EncryptMetadata true/StmF/StdCF/StrF/StdCF' +
+      `/CF<</StdCF<</Type/CryptFilter/CFM/AESV3/AuthEvent/DocOpen/Length 32>>>>/U${esa(U)}/O${esa(O)}/UE${esa(UE)}/OE${esa(OE)}/Perms${esa(T)}>>`,
+  };
+}
+// larghezze di Times, da spazio a 255, in millesimi del corpo
+const LAR = [
+  250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250, 278, 500, 500, 500, 500, 500, 500, 500, 500, 500,
+  500, 278, 278, 564, 564, 564, 444, 921, 722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611, 889, 722, 722, 556, 722,
+  667, 556, 611, 722, 722, 944, 722, 722, 611, 333, 278, 333, 469, 500, 333, 444, 500, 444, 500, 444, 333, 500, 500, 278, 278,
+  500, 278, 778, 500, 500, 500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541, 350, 500, 350, 333, 500,
+  444, 1000, 500, 500, 333, 1000, 556, 333, 889, 350, 611, 350, 350, 333, 333, 444, 444, 350, 500, 1000, 333, 980, 389, 333, 722,
+  350, 444, 722, 250, 333, 500, 500, 500, 500, 200, 500, 333, 760, 276, 500, 564, 333, 760, 333, 400, 564, 300, 300, 333, 500,
+  453, 250, 333, 300, 310, 500, 750, 750, 750, 444, 722, 722, 722, 722, 722, 722, 889, 667, 611, 611, 611, 611, 333, 333, 333,
+  333, 722, 722, 722, 722, 722, 722, 722, 564, 722, 722, 722, 722, 722, 722, 556, 500, 444, 444, 444, 444, 444, 444, 667, 444,
+  444, 444, 444, 444, 278, 278, 278, 278, 500, 500, 500, 500, 500, 500, 500, 564, 500, 500, 500, 500, 500, 500, 500, 500,
+];
+const WIN = new Map(
+  [...'€\0‚ƒ„…†‡ˆ‰Š‹Œ\0Ž\0\0‘’“”•–—˜™š›œ\0žŸ'].map((c, i) => [c, String.fromCharCode(128 + i)]).filter(([c]) => c !== '\0'),
+);
+WIN.set('\t', '    ').set('−', WIN.get('–')).set('\u00ad', '');
+// L = [[data, testo]] in ordine; json = copia cifrata da portare dentro
+async function inPdf(L, testata, json, sig) {
+  const W = 420,
+    H = 595,
+    X = 40,
+    C = 12,
+    R = 17,
+    BASSO = 48,
+    img = [],
+    quale = new Map(),
+    seg = new Intl.Segmenter('it', { granularity: 'grapheme' });
+  // emoji e segni che Times non ha: disegnati, uno per tipo
+  const disegna = (g) => {
+    const c = el('canvas'),
+      x = c.getContext('2d', { willReadFrequently: true }),
+      F = '48px serif';
+    x.font = F;
+    c.width = Math.min(200, Math.max(1, Math.ceil(x.measureText(g).width)));
+    c.height = 64;
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, c.width, 64);
+    x.fillStyle = '#000';
+    x.font = F;
+    x.fillText(g, 0, 50);
+    const d = x.getImageData(0, 0, c.width, 64).data,
+      b = new Uint8Array(c.width * 192);
+    for (let i = 0, j = 0; i < d.length; i++) if (i % 4 < 3) b[j++] = d[i];
+    img.push({ l: c.width, b });
+    return String.fromCharCode(0xe000 + img.length - 1);
+  };
+  const segno1 = (g) => {
+    if (/^[\x20-\x7e\xa0-\xff]$/.test(g) && g !== '\u00ad') return g;
+    if (!quale.has(g))
+      quale.set(
+        g,
+        WIN.get(g) ??
+          (/^[\u2000-\u200a\u202f\u3000]$/.test(g)
+            ? ' '
+            : /^[\p{C}\u200b-\u200f\u2060\ufe0f]+$/u.test(g) && !/\p{Co}/u.test(g)
+              ? ''
+              : disegna(g)),
+      );
+    return quale.get(g);
+  };
+  const codici = (s) =>
+      /^[\x20-\x7e\xa0-\xac\xae-\xff]*$/.test(s) ? s : Array.from(seg.segment(s), (x) => segno1(x.segment)).join(''),
+    lar = (c) => ((c < 256 ? LAR[c - 32] : (img[c - 0xe000].l * 1000) / 48) * C) / 1000;
+  const righe = (s) => {
+    const out = [];
+    let da = 0,
+      sp = -1,
+      n = 0,
+      dopoSp = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i),
+        l = lar(c);
+      if (c === 32) {
+        sp = i;
+        n += l;
+        dopoSp = 0;
+        continue;
+      }
+      if (n + l > W - 2 * X && i > da) {
+        if (sp >= da) {
+          out.push(s.slice(da, sp));
+          da = sp + 1;
+          n = dopoSp;
+        } else {
+          out.push(s.slice(da, i));
+          da = i;
+          n = 0;
+        }
+        sp = -1;
+      }
+      n += l;
+      dopoSp += l;
+    }
+    out.push(s.slice(da));
+    return out;
+  };
+  const F = [];
+  let y = 0,
+    mm = '';
+  const nuovoFoglio = () => {
+      F.push({ t: '', i: '', u: new Set(), mm });
+      y = H - 48;
+    },
+    str = (s) => `(${s.replace(/[\\()]/g, '\\$&')})`,
+    riga = (s, f = '/F1 12') => {
+      if (y < BASSO) nuovoFoglio();
+      const p = F.at(-1);
+      let x = X;
+      for (const z of s.split(/([\ue000-\uf8ff])/)) {
+        if (!z) continue;
+        const c = z.charCodeAt(0);
+        if (c < 256) {
+          p.t += `${f} Tf 1 0 0 1 ${x.toFixed(2)} ${y} Tm ${str(z)}Tj\n`;
+          if (s.length > z.length) for (let i = 0; i < z.length; i++) x += lar(z.charCodeAt(i));
+        } else {
+          const n = c - 0xe000;
+          p.i += `q ${lar(c).toFixed(2)} 0 0 ${(64 / 48) * C} ${x.toFixed(2)} ${y - (14 / 48) * C} cm /I${n} Do Q\n`;
+          p.u.add(n);
+          x += lar(c);
+        }
+      }
+      y -= R;
+    };
+  nuovoFoglio();
+  riga('Diario', '/F2 22');
+  y -= 6;
+  for (const s of testata) for (const r of righe(codici(s))) riga(r);
+  for (const [d, t] of L) {
+    y -= R * 2;
+    mm = `${MM[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+    if (y < BASSO + R * 3) nuovoFoglio();
+    F.at(-1).mm ||= mm;
+    riga(`=== ${maiu(lungo(d))} ===`, '/F2 12');
+    y -= R;
+    for (const p of t
+      .normalize('NFC')
+      .replace(/^\n+|\s+$/g, '')
+      .split(/[\n\u2028\u2029]/))
+      for (const r of righe(codici(p))) r.trim() || y >= BASSO ? riga(r) : 0;
+  }
+  // oggetti: 1 catalogo, 2 elenco pagine, 3-4 caratteri, 5 protezione, 6 copia per il ripristino, poi immagini e pagine
+  const P = [],
+    off = [];
+  let n = 0;
+  const scrivi1 = (x) => {
+      const b = typeof x === 'string' ? byte(x) : x;
+      P.push(b);
+      n += b.length;
+    },
+    ogg = (i, ...x) => {
+      off[i] = n;
+      scrivi1(`${i} 0 obj\n`);
+      x.forEach(scrivi1);
+      scrivi1('\nendobj\n');
+    },
+    chiuso = async (b) => {
+      const z = new Uint8Array(
+          await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer(),
+        ),
+        iv = rb(16);
+      return unisciB(iv, await cbc(sig.k, iv, z));
+    },
+    flusso = (i, d, b) => ogg(i, `<<${d}/Length ${b.length}>>stream\n`, b, '\nendstream');
+  const I0 = 7,
+    P0 = I0 + img.length,
+    [IM, PG] = await Promise.all([
+      Promise.all(img.map((x) => chiuso(x.b))),
+      Promise.all(
+        F.map((p, i) => {
+          const s = `${p.mm ? p.mm + ', pagina' : 'Pagina'} ${i + 1} di ${F.length}`;
+          return chiuso(byte(`BT\n${p.t}/F1 9 Tf 0.4 g 1 0 0 1 ${X} 24 Tm ${str(s)}Tj\nET\n0 g\n${p.i}`));
+        }),
+      ),
+    ]);
+  scrivi1('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n');
+  ogg(1, '<</Type/Catalog/Pages 2 0 R/Extensions<</ADBE<</BaseVersion/1.7/ExtensionLevel 8>>>>>>');
+  ogg(2, `<</Type/Pages/Count ${F.length}/MediaBox[0 0 ${W} ${H}]/Kids[${F.map((_, i) => P0 + i * 2 + ' 0 R').join(' ')}]>>`);
+  for (const [i, f] of ['Roman', 'Bold'].entries())
+    ogg(3 + i, `<</Type/Font/Subtype/Type1/BaseFont/Times-${f}/Encoding/WinAnsiEncoding>>`);
+  ogg(5, sig.d);
+  flusso(6, '/Type/CopiaDiario', utf(json));
+  img.forEach((x, i) =>
+    flusso(
+      I0 + i,
+      `/Type/XObject/Subtype/Image/Width ${x.l}/Height 64/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/FlateDecode`,
+      IM[i],
+    ),
+  );
+  F.forEach((p, i) => {
+    const o = P0 + i * 2,
+      x = p.u.size ? `/XObject<<${[...p.u].map((k) => `/I${k} ${I0 + k} 0 R`).join('')}>>` : '';
+    ogg(o, `<</Type/Page/Parent 2 0 R/Resources<</Font<</F1 3 0 R/F2 4 0 R>>${x}>>/Contents ${o + 1} 0 R>>`);
+    flusso(o + 1, '/Filter/FlateDecode', PG[i]);
+  });
+  const inizio = n,
+    id = esa(rb(16));
+  scrivi1(
+    `xref\n0 ${off.length}\n0000000000 65535 f \n` +
+      off
+        .slice(1)
+        .map((x) => String(x).padStart(10, '0') + ' 00000 n \n')
+        .join('') +
+      `trailer\n<</Size ${off.length}/Root 1 0 R/Encrypt 5 0 R/ID[${id}${id}]>>\nstartxref\n${inizio}\n%%EOF\n`,
+  );
+  return new Blob(P, { type: 'application/pdf' });
+}
+// la copia per il ripristino dentro un PDF fatto da qui, altrimenti niente
+function daPdf(u) {
+  const s = new TextDecoder('windows-1252').decode(u),
+    i = s.indexOf('{"app":"diario"'),
+    j = s.indexOf('\nendstream', i);
+  return i < 0 || j < 0 ? '' : s.slice(i, j);
+}
+
 /* backup */
 const mobile =
   /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
@@ -4004,15 +4268,17 @@ const rTit = /^=== \S+ (\d{1,2}) (\S+) (\d{4}) ===\s*$/,
   rRiga = /^ *=== .* ===\s*$/,
   FINE = '=== Fine del diario ===',
   PAR = 'Parole insegnate al correttore: ';
+const quando = (ora, D) =>
+  `Backup di ${lungo(iso(ora))}, ore ${p2(ora.getHours())}:${p2(ora.getMinutes())}. Pagine: ${D.length}` +
+  (D.length ? `, da ${lungo(D[0])} a ${lungo(D.at(-1))}.` : '.') +
+  (rotti.size ? `\nPagine rovinate, non incluse: ${[...rotti].sort().map(lungo).join(', ')}.` : '');
 function inTesto(parole) {
-  const D = [...txt.keys()].sort(),
-    ora = new Date();
+  const D = [...txt.keys()].sort();
   return (
     // il primo carattere dice a iPhone e Windows come leggere gli accenti
     '\ufeffDIARIO\n' +
-    `Backup di ${lungo(iso(ora))}, ore ${p2(ora.getHours())}:${p2(ora.getMinutes())}. Pagine: ${D.length}` +
-    (D.length ? `, da ${lungo(D[0])} a ${lungo(D.at(-1))}.\n` : '.\n') +
-    (rotti.size ? `Pagine rovinate, non incluse: ${[...rotti].sort().map(lungo).join(', ')}.\n` : '') +
+    quando(new Date(), D) +
+    '\n' +
     "Per rimettere tutto nell'app: Backup e impostazioni, Carica backup. Non cambiare le righe con ===.\n\n\n" +
     D.map((d) => {
       const t = txt.get(d).split('\n');
@@ -4073,31 +4339,34 @@ function daTesto(s) {
 // il file puo' essere stato risalvato da un altro programma con un'altra codifica
 async function leggiFile(f) {
   const u = new Uint8Array(await f.arrayBuffer());
+  if (String.fromCharCode(...u.subarray(0, 4)) === '%PDF') return daPdf(u);
   for (const c of u[0] === 0xff && u[1] === 0xfe ? ['utf-16le'] : ['utf-8', 'windows-1252'])
     try {
       return new TextDecoder(c, { fatal: true }).decode(u);
     } catch {}
   return '';
 }
-async function salvaBackup(cifrato) {
+async function salvaBackup(inChiaro) {
   await salvaOra();
   if (await sospesi()) return;
   const m0 = meta,
-    [nome, s, tipo] =
-      cifrato === true
-        ? [
-            `diario-cifrato-${oggi()}.json`,
-            JSON.stringify({
-              app: 'diario',
-              v: 2,
-              creato: new Date().toISOString(),
-              lock,
-              voc: (await get('voc').catch(() => null)) || undefined,
-              days: Object.fromEntries(enc),
-            }),
-            'application/json',
-          ]
-        : [`diario-${oggi()}.txt`, inTesto([...(await leMie())]), 'text/plain'];
+    ora = new Date(),
+    D = [...txt.keys()].sort();
+  let nome = `diario-${oggi()}.txt`,
+    tipo = 'text/plain',
+    s;
+  if (inChiaro === true) s = inTesto([...(await leMie())]);
+  else {
+    const voc = (await get('voc').catch(() => null)) || undefined;
+    nome = `diario-${oggi()}.pdf`;
+    tipo = 'application/pdf';
+    s = await inPdf(
+      D.map((d) => [d, txt.get(d)]),
+      [quando(ora, D), "Per rimettere tutto nell'app: Backup e impostazioni, Carica backup, questo file."],
+      JSON.stringify({ app: 'diario', v: 2, creato: ora.toISOString(), lock, voc, days: Object.fromEntries(enc) }),
+      await sigillo,
+    );
+  }
   // ogni salvataggio sostituisce meta: se e' cambiato, il backup e' gia' indietro
   if (await dai(nome, s, tipo))
     await inCoda(async () => {
@@ -4124,7 +4393,7 @@ const scegli = (acc) =>
     i.click();
   });
 async function leggiBackup() {
-  const f = await scegli('.txt,.json,text/plain,application/json');
+  const f = await scegli('.pdf,.txt,.json,application/pdf,text/plain,application/json');
   if (!f) return;
   let j;
   try {
@@ -4415,12 +4684,23 @@ async function importa() {
   }
   opzioni();
 }
+async function esporta() {
+  const r = await ask({
+    t: 'Esporta testo',
+    p: 'Crea un file leggibile da chiunque, senza codice.',
+    b: [
+      ['ok', 'Esporta', 1],
+      ['no', 'Annulla'],
+    ],
+  });
+  if (r.v === 'ok') await salvaBackup(true);
+}
 const LUNGO = 8,
   debole = (c) =>
     c.length < LUNGO
       ? `Almeno ${LUNGO} caratteri.`
       : /^\d+$/.test(c) && c.length < 14
-        ? 'Non solo numeri: chi copia un backup cifrato li proverebbe tutti in poco tempo.'
+        ? 'Non solo numeri: chi trova un backup li proverebbe tutti in poco tempo.'
         : '';
 // chiede un codice nuovo, due volte; niente se si annulla
 async function codiceNuovo(t, p, ok) {
@@ -4443,7 +4723,7 @@ async function codiceNuovo(t, p, ok) {
   }
 }
 async function cambia() {
-  const c = await codiceNuovo('Cambia codice', 'I backup cifrati già salvati si aprono solo con il codice vecchio.', 'Cambia');
+  const c = await codiceNuovo('Cambia codice', 'I backup già salvati si aprono solo con il codice vecchio.', 'Cambia');
   if (!c) return;
   try {
     await cambiaChiave(c);
@@ -4453,7 +4733,7 @@ async function cambia() {
       p: 'Il telefono non riesce a salvare. Vale ancora il codice di prima.',
     }));
   }
-  await ask({ t: 'Codice cambiato', p: 'Da adesso il diario si apre con il codice nuovo.' });
+  await ask({ t: 'Codice cambiato', p: 'Salva un backup nuovo.' });
   opzioni();
 }
 function opzioni() {
@@ -4487,7 +4767,7 @@ function opzioni() {
         '. ' +
         (scaduto() ? 'Va fatto adesso.' : meta.dirty ? `Il prossimo il ${corto(pr < oggi() ? oggi() : pr)}.` : 'Tutto salvato.'),
     }),
-    el('p', { textContent: 'Il backup è un file di testo con tutto il diario: lo legge chiunque lo apra.' }),
+    el('p', { textContent: 'Il backup è un PDF con tutti i giorni. Si legge anche fuori da qui, con il codice del diario.' }),
     el('div', { className: 'g' }, B('Salva backup', salvaBackup), B('Carica backup', caricaBackup, 1)),
     H('Testo'),
     seg('t', 'm', [
@@ -4500,14 +4780,14 @@ function opzioni() {
       'div',
       { className: 'g' },
       B('Importa da Google Docs', importa, 1),
-      B('Copia cifrata', () => salvaBackup(true), 1),
+      B('Esporta tutto in testo', esporta, 1),
       B('Cambia codice', cambia, 1),
       B('Chiudi il diario', blocca, 1),
     ),
     el('p', {
       className: 'cre',
       textContent:
-        `Versione 11. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
+        `Versione 12. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
         'Emblemi: game-icons.net (Lorc, Delapouite e altri), licenza CC BY 3.0. Caratteri: IM Fell di Igino Marini, UnifrakturCook, Cutive Mono, licenza OFL. Correttore: lessico Morph-it! (Baroni, Zanchetta) e parole comuni dal progetto LanguageTool, LGPL 2.1; dizionario ortografico di Andrea Pescetti e PLIO, GPL 3.',
     }),
   );
@@ -4519,7 +4799,7 @@ async function blocca() {
   // due giri: il secondo prende quello che si scrive mentre salva il primo
   for (let i = 2; i--;) if (key) await salvaOra();
   if (!key || (await sospesi())) return;
-  key = null;
+  key = sigillo = null;
   foglio = null;
   chiudiRil();
   miei = null;
@@ -4683,12 +4963,13 @@ $('#lf').onsubmit = async (e) => {
       meta = (await get('state')) || {};
       key = k;
     }
+    sigillo = creaSigillo(c);
     $('#pw').blur();
     $('#pw2').blur();
     await entra();
     $('#pw').value = $('#pw2').value = '';
   } catch (x) {
-    key = null;
+    key = sigillo = null;
     porta(x.name === 'OperationError' ? 'Codice sbagliato.' : 'Errore: ' + (x.message || x.name));
   }
   b.disabled = false;
@@ -4697,26 +4978,28 @@ $('#have').onclick = async () => {
   const r = await leggiBackup();
   if (!r) return;
   let k = r.k,
+    cod = r.cod,
     l = r.j?.lock,
     G;
   try {
     if (r.P) {
-      const c = await codiceNuovo(
+      cod = await codiceNuovo(
         'Codice',
         `Backup del ${corto(iso(new Date(r.nato)))}, pagine: ${r.P.size}.${r.manca}\nScegli il codice per aprire il diario su questo telefono.`,
         'Carica',
       );
-      if (!c) return;
+      if (!cod) return;
       k = await impK(rb(32));
-      l = await avvolgi(k, c);
+      l = await avvolgi(k, cod);
       G = await Promise.all([...r.P].map(async ([d, t]) => [d, { m: r.nato, ...(await cifra(k, t, giorno(d, r.nato))) }]));
     } else G = Object.entries(r.j.days).filter(([d, o]) => /^\d{4}-\d\d-\d\d$/.test(d) && buono(o));
     if (!(await inizia(l, { start: oggi(), bk: iso(new Date(r.nato || r.j.creato)), dirty: false }, G))) return;
     key = k;
+    sigillo = creaSigillo(cod);
     await prendiParole(r);
     await entra();
   } catch (x) {
-    key = null;
+    key = sigillo = null;
     porta('Errore: ' + (x.message || x.name));
   }
 };
