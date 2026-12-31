@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Diario</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rqg5ZH5Hyue2dx7uA6GV8DW4Ur/b6AY9u/d6Iozuqk8='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hNHtfU0iTc2udGkaVOkh29iWxwgnLztQi82ymwTBIcA='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diario"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0604"><meta name="format-detection" content="telephone=no">
@@ -4651,20 +4651,28 @@ function dividi(righe) {
       }
     }
   }
-  const G = new Map();
-  let bad = 0;
+  // quello che non diventa una giornata si elenca: doppie = date ripetute, vuote = senza testo, bad = non valide o future, dentro = citate nel testo
+  const G = new Map(),
+    N = new Map(),
+    bad = [],
+    dentro = [],
+    num = (d) => d.split('-').map(Number).reverse().join('/');
   for (const e of E) {
     const t = e.t
       .join('\n')
       .replace(/\n{3,}/g, '\n\n')
       .trim();
     if (!e.d) {
-      bad++;
+      bad.push([e.g, e.M, e.Y].filter(Boolean).join('/'));
       continue;
     }
+    N.set(e.d, (N.get(e.d) || 0) + 1);
+    for (const [x] of t.matchAll(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g)) dentro.push(`${x} (nel ${num(e.d)})`);
     if (t) G.set(e.d, G.has(e.d) ? G.get(e.d) + '\n\n' + t : t);
   }
-  return { G, pre, bad };
+  const doppie = [...N].filter(([, n]) => n > 1).map(([d, n]) => num(d) + (n > 2 ? ` (${n} volte)` : '')),
+    vuote = [...N.keys()].filter((d) => !G.has(d)).map(num);
+  return { G, pre, bad, doppie, vuote, dentro };
 }
 async function importa() {
   const f = await scegli('.docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain');
@@ -4681,8 +4689,9 @@ async function importa() {
   } catch {
     return void (await ask({ t: 'Non riesco a leggerlo', p: 'Serve il file Word (.docx) scaricato da Google Docs.' }));
   }
-  const { G, pre, bad } = dividi(R.map((x) => x.normalize('NFC'))),
-    K = [...G.keys()].sort();
+  const { G, pre, bad, doppie, vuote, dentro } = dividi(R.map((x) => x.normalize('NFC'))),
+    K = [...G.keys()].sort(),
+    E = (t, L) => (L.length ? `\n${t}: ${L.slice(0, 20).join(', ')}${L.length > 20 ? ` e altre ${L.length - 20}` : ''}.` : '');
   if (!K.length)
     return void (await ask({
       t: 'Nessuna data trovata',
@@ -4693,7 +4702,10 @@ async function importa() {
     p:
       `Giornate trovate: ${K.length}\nPrima: ${lungo(K[0])}\nUltima: ${lungo(K.at(-1))}` +
       (pre ? `\nRighe prima della prima data, non importate: ${pre}` : '') +
-      (bad ? `\nDate non valide, non importate: ${bad}` : '') +
+      E('Date non valide o future, testo NON importato', bad) +
+      E('Date ripetute, testi uniti nello stesso giorno', doppie) +
+      E('Date senza testo sotto', vuote) +
+      E('Date citate dentro il testo', dentro) +
       `\n\nLa prima inizia così:\n"${G.get(K[0]).slice(0, 90)}"`,
     b: [
       ['ok', 'Importa', 1],
@@ -4703,18 +4715,40 @@ async function importa() {
   if (r.v !== 'ok') return;
   await salvaOra();
   if (await sospesi()) return;
+  // giornate che ci sono gia', diverse: capita rifacendo l'importazione dopo aver corretto il documento
+  const D = K.filter((d) => testo(d).trim() && testo(d).trim() !== G.get(d));
+  let cambia = false;
+  if (D.length) {
+    const v = await ask({
+      t: 'Giornate già scritte',
+      p: `${quanti(D.length, 'giornata ha', 'giornate hanno')} qui un testo diverso da quello del documento${E(
+        '',
+        D.map((d) => d.split('-').map(Number).reverse().join('/')),
+      ).replace(/^\n/, '')}\n\nCon Sostituisci il testo che c'è qui in queste giornate si perde.`,
+      b: [
+        ['unisci', 'Tieni tutti e due', 1],
+        ['cambia', 'Sostituisci'],
+        ['no', 'Annulla'],
+      ],
+    });
+    if (v.v === 'no') return;
+    cambia = v.v === 'cambia';
+  }
   try {
     const n = await inCoda(() =>
       mettiTanti(
         // pagina nuova: vale come scritta quel giorno, cosi' una correzione fatta altrove risulta piu' recente
-        K.filter((d) => !testo(d).includes(G.get(d))).map((d) =>
+        K.filter((d) => (cambia ? testo(d) !== G.get(d) : !testo(d).includes(G.get(d)))).map((d) =>
           enc.has(d)
-            ? [d, testo(d) ? G.get(d) + '\n\n' + testo(d) : G.get(d)]
+            ? [d, testo(d) && !cambia ? G.get(d) + '\n\n' + testo(d) : G.get(d)]
             : [d, G.get(d), Math.min(Date.now(), day(d).getTime())],
         ),
       ),
     );
-    await ask({ t: 'Fatto', p: `Pagine aggiunte: ${n}. Adesso salva un backup.` });
+    await ask({
+      t: 'Fatto',
+      p: `Giornate aggiunte o cambiate: ${n}. Ogni pagina del diario è un giorno. Adesso salva un backup.`,
+    });
   } catch {
     await ask({ t: 'Importazione non riuscita', p: 'Il telefono non riesce a salvare. Il diario è rimasto come prima.' });
   }
@@ -4832,7 +4866,7 @@ function opzioni() {
     el('p', {
       className: 'cre',
       textContent:
-        `Versione 13. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
+        `Versione 14. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
         'Emblemi: game-icons.net (Lorc, Delapouite e altri), licenza CC BY 3.0. Caratteri: IM Fell di Igino Marini, UnifrakturCook, Cutive Mono, licenza OFL. Correttore: lessico Morph-it! (Baroni, Zanchetta) e parole comuni dal progetto LanguageTool, LGPL 2.1; dizionario ortografico di Andrea Pescetti e PLIO, GPL 3.',
     }),
   );
