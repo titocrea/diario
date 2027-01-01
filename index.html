@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Diario</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/IFR9nd30aS0cf9jVcxjwpSSeRz/gYKDERAHAo9qmIU='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-seju0zIYd25Dy+IGrb6Xum9GvLLnAojairBlzKQ0p4A='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diario"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0604"><meta name="format-detection" content="telephone=no">
@@ -840,56 +840,9 @@ body.kb #nav {
   min-height: 0;
   position: relative;
 }
-#sp {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-#sp > div {
-  padding: 14px 28px 24px;
-  font-size: var(--testo);
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  visibility: hidden;
-  will-change: transform;
-}
-/* iOS manda a capo le caselle con regole sue: qui valgono le stesse per tutte e due */
-#tx,
-#sp > div {
-  line-break: auto;
-  -webkit-line-break: auto;
-  -webkit-nbsp-mode: normal;
-}
-/* nascosta ma misurabile */
-#sp.no,
-#sp.via {
-  opacity: 0;
-}
-#sp b,
-#ac div b {
-  position: relative;
-  font: inherit;
-  color: var(--rosso);
-}
-#sp b {
-  visibility: visible;
-  -webkit-text-stroke: 0.6px var(--rosso);
-}
-/* riga rossa che sfuma accanto alla formula */
-#sp b.sola::after,
-#ac b.sola::after {
-  content: '';
-  position: absolute;
-  left: calc(100% + 12px);
-  top: 50%;
-  width: 130px;
-  height: 1.5px;
-  background: linear-gradient(90deg, var(--rosso), #8a141000);
-}
 #tx {
   flex: 1;
+  font-family: Scritt, Fell, serif;
   resize: none;
   padding: 14px 28px 24px;
   font-size: var(--testo);
@@ -911,6 +864,7 @@ body.kb #nav {
   outline: 0;
 }
 #tx::placeholder {
+  font-family: Fell, serif;
   color: #7a5630;
   font-style: italic;
 }
@@ -1126,6 +1080,7 @@ body.kb .fo .in {
     height: 150px;
   }
   #ac {
+    font-family: Scritt, Fell, serif;
     flex: 1;
     overflow-y: auto;
     padding: 14px 34px 24px;
@@ -1516,7 +1471,7 @@ body.kb #cas {
 <section id="lib" class="scr"><div class="top"><span class="sp"></span><button class="ic" id="io" aria-label="Backup e impostazioni"><em class="a-sigillo"></em></button></div><div class="sc" id="sca"><div class="nave a-nave"><button class="ieri" id="ieri"></button><button class="b" id="oggi">Scrivi oggi</button></div><div id="sc2"></div></div><div class="ombra"></div></section>
 <section id="mon" class="scr tav a-tavolo"><div class="top"><button class="ic" id="mb" aria-label="Biblioteca"></button><span class="sp"></span><button class="ic" id="mp" aria-label="Mese prima"></button><button class="ic" id="mn" aria-label="Mese dopo"></button></div><div class="sc" id="ms"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><span id="me"></span><h1 id="mt"></h1><div class="cal" id="gr"></div><div class="tot" id="cnt"></div><div class="gio" id="gio"></div></div></div></div></section>
 <section id="page" class="scr tav a-tavolo"><div class="ogg"><i class="cand a-candela"></i><i class="pen a-penna"></i></div><div class="top"><button class="ic" id="pb" aria-label="Indietro"></button></div>
-<div class="fo"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><div class="riga"><button class="ic" id="pv" aria-label="Giorno prima"></button><h1 id="dt"></h1><button class="ic" id="nx" aria-label="Giorno dopo"></button></div><div class="anni" id="anni"></div><div class="tw"><textarea id="tx" aria-label="Testo del giorno" autocapitalize="sentences" spellcheck="true"></textarea><div id="sp" aria-hidden="true"><div></div></div></div><div id="cor"></div><div class="pie"><div class="sto"><button id="an" aria-label="Annulla"></button><button id="ri" aria-label="Ripeti"></button></div><button id="rl">Rileggi</button><div class="num"><span id="wc"></span><span id="sv"></span></div></div></div></div>
+<div class="fo"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><div class="riga"><button class="ic" id="pv" aria-label="Giorno prima"></button><h1 id="dt"></h1><button class="ic" id="nx" aria-label="Giorno dopo"></button></div><div class="anni" id="anni"></div><div class="tw"><textarea id="tx" aria-label="Testo del giorno" autocapitalize="sentences" spellcheck="true"></textarea></div><div id="cor"></div><div class="pie"><div class="sto"><button id="an" aria-label="Annulla"></button><button id="ri" aria-label="Ripeti"></button></div><button id="rl">Rileggi</button><div class="num"><span id="wc"></span><span id="sv"></span></div></div></div></div>
 <div class="fog f2"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><div id="ac"></div></div></div></div></section>
 <section id="find" class="scr a-cass_chiuso"><div class="let a-vetro"><div class="vet"><div class="cap"><span>ARCHIVIO</span><span id="cap2"></span></div><label class="rq"><span>&gt;</span><input id="q" type="search" placeholder="parola o domanda" aria-label="Cerca" autocomplete="off" autocapitalize="off"></label><div class="sc" id="res"></div></div></div><div id="cas"></div></section>
 <section id="opt" class="scr tav a-tavolo"><div class="top"><button class="ic" id="ob" aria-label="Biblioteca"></button></div><div class="sc" id="osc"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><h1>Backup e impostazioni</h1><div id="os"></div></div></div></div></section>
@@ -2195,7 +2150,6 @@ function mostra() {
   $('#nx').disabled = cur >= o;
   $('#sv').textContent = fallito ? MALE : '';
   conta();
-  formule();
   apriStoria(cur, t);
   const md = cur.slice(4),
     y = +cur.slice(0, 4),
@@ -2219,14 +2173,7 @@ function mostra() {
   const pr = y - 1 + md,
     q = txt.get(pr);
   P.classList.toggle('conf', !!q);
-  $('#ac').replaceChildren(
-    ...(q
-      ? [
-          el('b', { textContent: maiu(lungo(pr)) }),
-          ...q.split('\n').map((r) => el('div', {}, ...(r ? rigaFormula(r) : [el('br')]))),
-        ]
-      : []),
-  );
+  $('#ac').replaceChildren(...(q ? [el('b', { textContent: maiu(lungo(pr)) }), q] : []));
   $('#ac').scrollTop = 0;
 }
 const conta = () => {
@@ -2276,7 +2223,6 @@ function salvaOra() {
 $('#tx').addEventListener('input', () => {
   $('#sv').textContent = '...';
   conta();
-  formule();
   passo();
   // salva dopo 0,3 secondi di pausa, e comunque ogni 2 secondi mentre si scrive senza fermarsi
   const o = Date.now();
@@ -3921,7 +3867,6 @@ function chiudiRil() {
   ril = null;
   $('#cor').replaceChildren();
   $('#page').classList.remove('ril');
-  formule();
   passo(true);
   $('#rl').textContent = 'Rileggi';
 }
@@ -4109,105 +4054,9 @@ function disegnaRil() {
 }
 $('#rl').onclick = rileggi;
 
-/* scrivania: formule in rosso ("Più tardi", "La sera") e annulla/ripeti */
+/* scrivania: annulla e ripeti. "Più tardi" e "La sera" in gotico rosso stanno nel carattere (src/carattere.py) */
 
-/* Una casella di testo non puo' avere colori diversi al suo interno. Sopra c'e' una copia invisibile dello stesso testo,
-   che va a capo negli stessi punti: si vedono solo le formule, ridisegnate in rosso sulle parole vere.
-   Se la copia non coincide, resta nascosta e il testo si legge normalmente. */
-const FORMULA = "(?:pi(?:ù|u['’]?)\\s+tardi|la\\s+sera)",
-  rFor = new RegExp(`^[ \\t]*${FORMULA}(?![a-zà-ÿ'’])`, 'i'),
-  // dopo la formula: niente, un segno (due punti, punto, trattino) o una maiuscola. "La sera siamo usciti" e' una frase normale
-  rPoi = /^\s*[.:;…!–—-]|^[\s,]*$|^[\s,]*["'“‘«(]*\p{Lu}/u,
-  rCe = new RegExp(`^[ \\t]*${FORMULA}`, 'im');
-// una riga come nodi: se e' una formula, la parte in rosso sta in <b>
-function rigaFormula(r) {
-  const m = rFor.exec(r);
-  if (!m || !rPoi.test(r.slice(m[0].length))) return [r];
-  const rosso = m[0] + /^(?:\s*[.:,;…!–—-]+)?/.exec(r.slice(m[0].length))[0],
-    resto = r.slice(rosso.length);
-  return [el('b', { textContent: rosso, className: resto.trim() ? '' : 'sola' }), resto];
-}
-let righe = [],
-  storto = '',
-  rientro = null,
-  lento;
-// margine interno che alcune versioni di iOS aggiungono alle caselle: si misura la larghezza a cui due parole vanno a capo
-function misuraRientro() {
-  const css = { position: 'absolute', visibility: 'hidden', padding: 0, border: 0, font: '20px monospace', lineHeight: '20px' },
-    a = el('textarea', { value: 'mmmm mmmm', rows: 1 }),
-    b = el('div', { textContent: 'mmmm mmmm' });
-  Object.assign(a.style, css, { height: '20px', overflow: 'hidden' });
-  Object.assign(b.style, css, { whiteSpace: 'pre-wrap' });
-  $('#app').append(a, b);
-  b.style.width = 'max-content';
-  const w = Math.ceil(b.getBoundingClientRect().width);
-  let r = 0;
-  for (; r < 8; r++) {
-    a.style.width = w + 2 * r + 'px';
-    if (a.scrollHeight < 30) break;
-  }
-  a.remove();
-  b.remove();
-  return r < 8 ? r : 0;
-}
-function formule() {
-  const T = $('#tx'),
-    S = $('#sp').firstElementChild,
-    t = T.value;
-  if (!rCe.test(t)) {
-    if (righe.length) S.replaceChildren();
-    righe = [];
-    return;
-  }
-  if (rientro === null) S.style.paddingInline = 28 + (rientro = misuraRientro()) + 'px';
-  const L = t.split('\n'),
-    n = Math.min(L.length, righe.length);
-  let i = 0,
-    j = 0;
-  while (i < n && L[i] === righe[i]) i++;
-  while (j < n - i && L[L.length - 1 - j] === righe[righe.length - 1 - j]) j++;
-  for (const x of [...S.children].slice(i, righe.length - j)) x.remove();
-  const N = L.slice(i, L.length - j).map((r) => el('div', {}, ...(r ? rigaFormula(r) : [el('br')])));
-  S.children[i] ? S.children[i].before(...N) : S.append(...N);
-  righe = L;
-  combacia();
-}
-// stessa altezza = stessi a capo
-function combacia() {
-  if (!righe.length) return;
-  const T = $('#tx'),
-    S = $('#sp').firstElementChild;
-  if (!T.clientHeight) return;
-  const h = S.offsetHeight,
-    d = T.scrollHeight;
-  const ok = [h, h - 24].some((x) => Math.abs(d - Math.max(T.clientHeight, x)) < 4);
-  $('#sp').classList.toggle('no', !ok);
-  // misure da leggere in fondo alle impostazioni se su un telefono non combacia
-  storto = ok ? '' : ` Formule non allineate: ${[h, d, T.clientHeight, T.clientWidth, rientro].join(' ')}.`;
-  segui();
-}
-let alto = 0;
-function segui() {
-  alto = $('#tx').scrollTop;
-  $('#sp').firstElementChild.style.transform = `translateY(${-alto}px)`;
-}
-$('#tx').addEventListener(
-  'scroll',
-  () => {
-    if (!righe.length) return;
-    // su iPhone la copia arriva un attimo dopo: durante uno scorrimento veloce si nasconde
-    if (mobile && Math.abs($('#tx').scrollTop - alto) > 12) {
-      $('#sp').classList.add('via');
-      clearTimeout(lento);
-      lento = setTimeout(() => $('#sp').classList.remove('via'), 130);
-    }
-    segui();
-  },
-  { passive: true },
-);
-new ResizeObserver(combacia).observe($('#tx'));
-
-/* annulla e ripeti: per ogni giorno aperto, i testi come erano dopo ogni gruppo di tasti. Solo in memoria, sparisce chiudendo il diario */
+/* per ogni giorno aperto, i testi come erano dopo ogni gruppo di tasti. Solo in memoria, sparisce chiudendo il diario */
 const PASSI = 200,
   STORIE = new Map();
 // punto in cui due testi cominciano a differire e quanto cambia
@@ -4279,7 +4128,6 @@ function storia(v) {
   if (document.activeElement === T) T.setSelectionRange(i + piu, i + piu);
   $('#sv').textContent = '...';
   conta();
-  formule();
   vaiA(i + piu, true);
   salvaOra();
   tastiStoria();
@@ -5611,8 +5459,8 @@ function opzioni() {
     el('p', {
       className: 'cre',
       textContent:
-        `Versione 17. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}.${storto} ` +
-        'Emblemi: game-icons.net (Lorc, Delapouite e altri), licenza CC BY 3.0. Caratteri: IM Fell di Igino Marini, UnifrakturCook, Cutive Mono, licenza OFL. Correttore: lessico Morph-it! (Baroni, Zanchetta) e parole comuni dal progetto LanguageTool, LGPL 2.1; dizionario ortografico di Andrea Pescetti e PLIO, GPL 3.',
+        `Versione 18. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
+        'Emblemi: game-icons.net (Lorc, Delapouite e altri), licenza CC BY 3.0. Caratteri: IM Fell di Igino Marini, UnifrakturCook, Cutive Mono, licenza OFL (il carattere della scrivania unisce i primi due). Correttore: lessico Morph-it! (Baroni, Zanchetta) e parole comuni dal progetto LanguageTool, LGPL 2.1; dizionario ortografico di Andrea Pescetti e PLIO, GPL 3.',
     }),
   );
   $('#osc').scrollTop = y;
@@ -5632,7 +5480,6 @@ async function blocca() {
   enc.clear();
   chiudi?.();
   $('#tx').value = '';
-  formule();
   STORIE.clear();
   $('#q').value = '';
   $('#res').replaceChildren();

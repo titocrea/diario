@@ -1,9 +1,9 @@
 // Ogni versione ha la sua cache, riempita tutta insieme e controllata file per file.
 // Nome e impronte li scrive build.py: se la pubblicazione e' incompleta resta in uso la versione vecchia.
-const C = 'diario-17-5dc3c03d6b',
+const C = 'diario-18-0eb6e267b5',
   FILES = {
-  "./": "7dbf5691436d5cfdb25e31f97ca687b60c016f3d586b98f920b80d7881e4fe0b",
-  "./arte.css": "a1f607ee6c564590579d74fc202b851e2f2e3e92d94b10dae26489cd5b30ce62",
+  "./": "c22303919a96208676bafc633bc110f5190038f22e9a34c2e7664eb32116f431",
+  "./arte.css": "837b80bd1108ec79a96c0ddf65fe01f5cf52c1b8a7bbbe97727544af77ec2d4b",
   "./lessico.bin": "e57cc693811d854b5460ba9cac16f9e6dbcfb1a3c2167c4fc301c17c05f4dc2c",
   "./manifest.webmanifest": "c89ab834e7cc142982aa98ea39ea9dee6063d990a9886a5e79314275fad0211d",
   "./icon-180.png": "8fb0b86dcea380189878fdb544bda7ca1b54fcc897ca172e9a42df1c87c8b9d8",
