@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Diario</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hNHtfU0iTc2udGkaVOkh29iWxwgnLztQi82ymwTBIcA='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bYt37dzSJfA3HrsjNvi4LpOauplNqCdIqNHdB+1C60Y='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diario"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0604"><meta name="format-detection" content="telephone=no">
@@ -570,14 +570,17 @@ body.kb #nav {
   background-position: 50% 0;
 }
 #mon,
+#tut,
 #opt {
   padding-bottom: 0;
 }
 #mon .sc,
+#tut .sc,
 #opt .sc {
   padding: 2px 0 calc(var(--sab) + 20px);
 }
 #mon .in,
+#tut .in,
 #opt .in {
   padding: 34px 28px 44px;
 }
@@ -907,21 +910,21 @@ body.kb #nav {
 .ril #tx {
   display: none;
 }
-#cor h2 {
+:is(#cor, #tl) h2 {
   font: 400 23px/28px FellSC;
   color: var(--rosso);
   text-align: center;
   margin-bottom: 6px;
 }
-#cor article {
+:is(#cor, #tl) article {
   padding: 12px 0 14px;
   border-top: 1px solid #7a4f2455;
 }
-#cor small {
+:is(#cor, #tl) small {
   font: 15px/18px FellSC;
   color: var(--ink2);
 }
-#cor .fr {
+:is(#cor, #tl) .fr {
   display: block;
   width: 100%;
   text-align: left;
@@ -930,27 +933,27 @@ body.kb #nav {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-#cor s {
+:is(#cor, #tl) s {
   color: var(--rosso);
   text-decoration: underline wavy 1px;
   text-underline-offset: 4px;
 }
-#cor b {
+:is(#cor, #tl) b {
   font-weight: 400;
   background: #6d451f2e;
   border-radius: 2px;
 }
-#cor .mo {
+:is(#cor, #tl) .mo {
   font: italic 17px/22px Fell;
   color: var(--ink2);
   margin: 4px 0 8px;
 }
-#cor .sg {
+:is(#cor, #tl) .sg {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-#cor .sg button {
+:is(#cor, #tl) .sg button {
   min-height: 44px;
   padding: 6px 14px 8px;
   font: 19px/24px Fell;
@@ -959,18 +962,46 @@ body.kb #nav {
   border-radius: 3px;
   overflow-wrap: anywhere;
 }
-#cor .sg .si {
+:is(#cor, #tl) .sg .si {
   background: #5a34142b;
   border-color: #6d451f;
 }
-#cor .ok .fr {
+:is(#cor, #tl) .ok .fr {
   opacity: 0.7;
 }
-#cor .ok .sg button {
+:is(#cor, #tl) .ok .sg button {
   min-height: 40px;
   font-size: 17px;
   border-color: #6d451f55;
   margin-top: 6px;
+}
+#tl .fr + .fr {
+  margin-top: 8px;
+}
+#tl .fr small {
+  display: block;
+}
+#tl .cen {
+  justify-content: center;
+}
+#tl .filtri {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0 14px;
+}
+#tl .filtri button {
+  min-height: 40px;
+  padding: 4px 11px 6px;
+  font: 17px/22px Fell;
+  color: var(--ink);
+  border: 1px solid #6d451f88;
+  border-radius: 3px;
+}
+#tl .filtri .on {
+  background: #3a1d0b;
+  color: #f3dcae;
 }
 body.kb #page {
   padding-bottom: 0;
@@ -1287,12 +1318,14 @@ body.kb #cas {
   display: none;
 }
 /* impostazioni */
+#tut h1,
 #opt h1 {
   font-size: 34px;
   line-height: 38px;
   text-align: center;
   font-family: Got;
 }
+#tut h1::first-letter,
 #opt h1::first-letter {
   color: var(--rosso);
 }
@@ -1363,6 +1396,7 @@ body.kb #cas {
 }
 @media (max-width: 350px) {
   #mon .in,
+  #tut .in,
   #opt .in {
     padding-left: 22px;
     padding-right: 22px;
@@ -1404,6 +1438,7 @@ body.kb #cas {
 <div class="fog f2"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><div id="ac"></div></div></div></div></section>
 <section id="find" class="scr a-cass_chiuso"><div class="let a-vetro"><div class="vet"><div class="cap"><span>ARCHIVIO</span><span id="cap2"></span></div><label class="rq"><span>&gt;</span><input id="q" type="search" placeholder="parola o domanda" aria-label="Cerca" autocomplete="off" autocapitalize="off"></label><div class="sc" id="res"></div></div></div><div id="cas"></div></section>
 <section id="opt" class="scr tav a-tavolo"><div class="top"><button class="ic" id="ob" aria-label="Biblioteca"></button></div><div class="sc" id="osc"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><h1>Backup e impostazioni</h1><div id="os"></div></div></div></div></section>
+<section id="tut" class="scr tav a-tavolo"><div class="top"><button class="ic" id="tb" aria-label="Backup e impostazioni"></button></div><div class="sc" id="tsc"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><div class="in"><h1>Rileggi tutto</h1><div id="tl"></div></div></div></div></section>
 <nav id="nav"><button id="nl">Biblioteca</button><button id="ns">Scrivania</button><button id="ic">Archivio</button></nav>
 <div id="modal"><div class="fog"><i class="pm a-perg_mid"></i><i class="pt a-perg_top"></i><i class="pp a-perg_bot"></i><form class="in"></form></div></div></div>
 <script>
@@ -1622,11 +1657,14 @@ const cambiaChiave = (cod) =>
       v = await get('voc'),
       s = { ...meta, dirty: true };
     for (const [d, t, m] of P) D.push([d, { m, ...(await cifra(k, t, giorno(d, m))) }]);
-    let voc;
+    let voc, las;
     if (v)
       try {
         voc = await cifra(k, await chiaro(key, v, 'parole'), 'parole');
       } catch {}
+    try {
+      las = await cifra(k, await chiaro(key, await get('lasciate'), 'lasciate'), 'lasciate');
+    } catch {}
     try {
       await tx(
         ['days', 'meta'],
@@ -1637,6 +1675,7 @@ const cambiaChiave = (cod) =>
           M.put(l, 'lock');
           M.put(s, 'state');
           voc ? M.put(voc, 'voc') : M.delete('voc');
+          las ? M.put(las, 'lasciate') : M.delete('lasciate');
         },
         0,
       );
@@ -1787,7 +1826,7 @@ function vai(v) {
   document.activeElement?.blur();
   vista = v;
   for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === v);
-  ({ page: mostra, lib: libreria, mon: apriMese, find: cerca, opt: opzioni })[v]?.();
+  ({ page: mostra, lib: libreria, mon: apriMese, find: cerca, opt: opzioni, tut: tutta })[v]?.();
   segno();
   naviga();
 }
@@ -2168,11 +2207,21 @@ $('#mb').onclick = $('#ob').onclick = $('#nl').onclick = () => vai('lib');
 $('#ns').onclick = () => {
   if (vista !== 'page' || cur !== oggi()) apriPagina(oggi(), vista === 'page' ? 'lib' : vista);
 };
+$('#tb').onclick = () => vai('opt');
 $('#ic').onclick = () => {
   if (vista !== 'find') vai('find');
 };
 $('#io').onclick = () => vai('opt');
-for (const [i, n] of Object.entries({ pb: 'su', mb: 'su', ob: 'su', pv: 'indietro', nx: 'avanti', mp: 'indietro', mn: 'avanti' }))
+for (const [i, n] of Object.entries({
+  pb: 'su',
+  mb: 'su',
+  ob: 'su',
+  tb: 'su',
+  pv: 'indietro',
+  nx: 'avanti',
+  mp: 'indietro',
+  mn: 'avanti',
+}))
   $('#' + i).prepend(freccia(n));
 for (const [i, n] of Object.entries({ io: 'skeleton-key', nl: 'bookshelf', ns: 'quill-ink', ic: 'archive-research' }))
   $('#' + i).prepend(icona(n));
@@ -3027,7 +3076,10 @@ function creaLessico(buf) {
       .map((x) => x[0])
       .filter((x) => !SBAGLIATE.has(x));
   }
-  return { tag, forma, ok, vicine, piatta };
+  // la stessa parola ignota torna spesso (nomi): le proposte si calcolano una volta
+  const gia = new Map(),
+    vicineM = (w) => gia.get(w) || gia.set(w, vicine(w)).get(w);
+  return { tag, forma, ok, vicine: vicineM, piatta };
 }
 const FISSI = Object.fromEntries(
   "perchè:perché perche:perché poichè:poiché poiche:poiché affinchè:affinché benchè:benché finchè:finché finche:finché purchè:purché sicchè:sicché nonchè:nonché anzichè:anziché giacchè:giacché macchè:macché cosicchè:cosicché nè:né sè:sé cosi:così pero:però piu:più gia:già puo:può cioe:cioè quì:qui quà:qua fà:fa và:va stà:sta sà:sa sò:so nò:no pò:po' po:po' sù:su mè:me tè:te trè:tre blù:blu nn:non cmq:comunque ke:che xke:perché xkè:perché xké:perché xchè:perché xché:perché qnd:quando qlc:qualche qualcuna:qualcuna sopratutto:soprattutto apposto:a_posto avvolte:a_volte daccordo:d'accordo apparte:a_parte appena:appena eppoi:e_poi abbastanza:abbastanza quasiasi:qualsiasi pultroppo:purtroppo propio:proprio ala:alla ale:alle dele:delle dela:della nela:nella giovedi:giovedì lunedi:lunedì martedi:martedì mercoledi:mercoledì venerdi:venerdì"
@@ -3798,6 +3850,19 @@ async function prendiParole(r) {
     if (M.size > n) await salvaMie();
   } catch {}
 }
+// la frase attorno a una segnalazione, con il pezzo segnalato in evidenza
+function frase(t, v) {
+  const a = Math.max(0, t.lastIndexOf('\n', v.i - 1) + 1, v.i - 60),
+    z = t.indexOf('\n', v.j),
+    fz = z < 0 ? t.length : z,
+    b = v.j + 50 >= fz ? fz : Math.max(v.j, t.lastIndexOf(' ', v.j + 50)),
+    taglio = a > 0 && t[a - 1] !== '\n';
+  return [
+    (taglio ? '...' : '') + t.slice(a, v.i).replace(taglio ? /^\S*\s/ : /^$/, ''),
+    el(v.ora !== undefined ? 'b' : 's', { textContent: t.slice(v.i, v.j) }),
+    t.slice(v.j, b) + (b < t.length && t[b] !== '\n' ? '...' : ''),
+  ];
+}
 async function rileggi() {
   if (ril) return chiudiRil();
   const T = $('#tx');
@@ -3903,12 +3968,7 @@ function disegnaRil() {
       ),
     );
   for (const v of A) {
-    const a = Math.max(0, t.lastIndexOf('\n', v.i - 1) + 1, v.i - 60),
-      z = t.indexOf('\n', v.j),
-      fz = z < 0 ? t.length : z,
-      b = v.j + 50 >= fz ? fz : Math.max(v.j, t.lastIndexOf(' ', v.j + 50)),
-      pre = (a > 0 && t[a - 1] !== '\n' ? '...' : '') + t.slice(a, v.i).replace(a > 0 && t[a - 1] !== '\n' ? /^\S*\s/ : /^$/, ''),
-      fatto = v.ora !== undefined || v.via;
+    const fatto = v.ora !== undefined || v.via;
     const fr = el(
       'button',
       {
@@ -3921,9 +3981,7 @@ function disegnaRil() {
           vaiA(i);
         },
       },
-      pre,
-      el(v.ora !== undefined ? 'b' : 's', { textContent: t.slice(v.i, v.j) }),
-      t.slice(v.j, b) + (b < t.length && t[b] !== '\n' ? '...' : ''),
+      ...frase(t, v),
     );
     righe.push(
       el(
@@ -3953,6 +4011,390 @@ function disegnaRil() {
   $('#cor').scrollTop = y;
 }
 $('#rl').onclick = rileggi;
+
+/* rilettura di tutto il diario: le segnalazioni uguali stanno in una scheda sola.
+   tt.P = data -> {t: testo letto, V: segnalazioni, spazi compresi}. Ogni segnalazione v: i, j, s (proposte), m, c, d (data),
+   ora/era (corretta), via (1 lasciata, 2 coperta da un'altra correzione), sp (spesso: parola ignota usata in piu' di 3 giorni) */
+let tt = null,
+  lasciate = null;
+const NONTROVO = 'Parola che non trovo nel dizionario.',
+  SPAZI = 'Spazi doppi, mancanti o prima di una virgola o di un punto.',
+  PEZZO = 40;
+// cosa si e' scelto di lasciare com'e': resta nell'archivio cifrato, solo su questo dispositivo
+async function leLasciate() {
+  if (lasciate) return lasciate;
+  const S = new Set();
+  try {
+    const v = await get('lasciate');
+    if (v) for (const x of JSON.parse(await chiaro(key, v, 'lasciate'))) S.add(x);
+  } catch {}
+  return (lasciate ??= S);
+}
+const salvaLasciate = () =>
+  inCoda(async () => lasciate && set('lasciate', await cifra(key, JSON.stringify([...lasciate]), 'lasciate'))).catch(() => {});
+// si riconosce da giorno, regola e parola; per le regole anche dalle lettere vicine
+const firma = (d, t, v) =>
+  [d, v.c, t.slice(v.i, v.j), ...(v.m === NONTROVO ? [] : [t.slice(Math.max(0, v.i - 8), v.i), t.slice(v.j, v.j + 8)])].join('|');
+const aperta = (v) => v.ora === undefined && !v.via;
+
+// giorni in cui compare ogni parola: una parola ignota usata spesso e' quasi sempre un nome
+function frequenze() {
+  const F = new Map();
+  for (const t of txt.values())
+    for (const w of new Set(forma(t).match(/[a-zà-ÿ]+'?/g))) {
+      F.set(w, (F.get(w) || 0) + 1);
+      if (w.endsWith("'")) F.set(w.slice(0, -1), (F.get(w.slice(0, -1)) || 0) + 1);
+    }
+  return F;
+}
+function leggiGiorno(d, F) {
+  const t = testo(d),
+    acc = new Set(),
+    { voci, spazi } = correggi(t, lessico, (w, a) => {
+      if (a) acc.add(w);
+      return miei.has(w);
+    }),
+    V = voci.map((v) => ({ ...v, d }));
+  for (const v of V)
+    if (v.m === NONTROVO) {
+      const w = forma(t.slice(v.i, v.j));
+      v.sp = !acc.has(w) && F.get(w) > 3;
+    }
+  for (const x of spazi) V.push({ i: x.i, j: x.j, s: [x.s], m: SPAZI, c: 'P', d });
+  for (const v of V) {
+    const f = firma(d, t, v);
+    if (lasciate.has(f)) Object.assign(v, { via: 1, f });
+  }
+  return { t, V };
+}
+// le regole meccaniche si raccolgono per regola, il resto per parola
+function raccogli() {
+  const G = new Map();
+  for (const [d, P] of [...tt.P].sort(([a], [b]) => (a < b ? -1 : 1)))
+    for (const v of P.V) {
+      if (!aperta(v)) continue;
+      const o = P.t.slice(v.i, v.j),
+        k =
+          v.c === 'P' && v.s.length === 1
+            ? v.m
+            : v.s.length || v.m === NONTROVO
+              ? [v.c, forma(o), v.m, ...v.s.map(forma)].join('|')
+              : d + v.i + v.m;
+      G.has(k) ? G.get(k).V.push(v) : G.set(k, { V: [v] });
+    }
+  // prima le piu' frequenti, poi le singole in ordine di data, i consigli in fondo
+  tt.G = [...G.values()].sort(
+    (a, b) => (a.V[0].c === 'C') - (b.V[0].c === 'C') || (b.V.length > 1 ? b.V.length : 0) - (a.V.length > 1 ? a.V.length : 0),
+  );
+  tt.n = PEZZO;
+}
+const dentroTutto = (T) => tt === T && vista === 'tut' && !!key;
+async function tutta() {
+  const T = (tt ??= { P: new Map(), G: [], f: '', n: PEZZO, y: 0 }),
+    dico = (s) => $('#tl').replaceChildren(el('p', { className: 'mo', textContent: s }));
+  if (T.leggo) return;
+  T.leggo = true;
+  try {
+    if (!lessico || !T.P.size) dico('Leggo...');
+    await leMie();
+    await leLasciate();
+    try {
+      await prendiLessico();
+    } catch {
+      return dico('Manca il dizionario: apri il diario una volta con la rete.');
+    }
+    if (!dentroTutto(T)) return;
+    for (const d of T.P.keys()) if (!txt.has(d)) T.P.delete(d);
+    // tornando da una pagina si rilegge solo quella, cosi' le schede fatte restano annullabili
+    const D = [...txt.keys()].filter((d) => T.P.get(d)?.t !== testo(d) || (!T.torna && T.P.get(d).toccata)).sort(),
+      F = D.length ? frequenze() : null;
+    let da = performance.now();
+    for (let i = 0; i < D.length; i++) {
+      T.P.set(D[i], leggiGiorno(D[i], F));
+      if (performance.now() - da > 60) {
+        if (D.length > 5) dico(`Leggo... ${num(i + 1)} ${i ? 'pagine' : 'pagina'} su ${num(D.length)}`);
+        await new Promise((r) => setTimeout(r));
+        if (!dentroTutto(T)) return;
+        da = performance.now();
+      }
+    }
+    if (!T.torna) T.avviso = !!meta.dirty && meta.bk !== oggi();
+    T.torna = false;
+    if (D.length || !T.G.length) raccogli();
+    disegnaTutto();
+    $('#tsc').scrollTop = T.y;
+  } finally {
+    T.leggo = false;
+  }
+}
+// cambia un pezzo di una pagina e sposta le segnalazioni che vengono dopo
+function ritocca(P, v, s) {
+  const { i, j } = v,
+    n = s.length - (j - i);
+  P.t = P.t.slice(0, i) + s + P.t.slice(j);
+  for (const x of P.V) {
+    if (x === v) continue;
+    if (x.i >= j) {
+      x.i += n;
+      x.j += n;
+    } else if (x.i < j && x.j > i) {
+      if (x.i <= i && x.j >= j && !x.s.length) x.j += n;
+      else if (x.ora === undefined) x.via ||= 2;
+    }
+  }
+  v.j = i + s.length;
+}
+// L = [[segnalazione, testo nuovo]]. Dalla fine della pagina verso l'inizio; le pagine cambiate nel frattempo non si toccano
+function ritoccaTutte(L) {
+  const D = new Set(),
+    fatte = [];
+  L.sort(([a], [b]) => b.i - a.i || b.j - a.j);
+  for (const [v, s] of L) {
+    const P = tt.P.get(v.d);
+    if (!D.has(v.d) && P.t !== testo(v.d)) continue;
+    if (v.via === 2) continue;
+    const era = P.t.slice(v.i, v.j);
+    ritocca(P, v, s);
+    fatte.push([v, era]);
+    D.add(v.d);
+  }
+  let firme = false;
+  for (const d of D) {
+    const P = tt.P.get(d);
+    P.toccata = true;
+    scrivi(d, P.t);
+    // vicino a una segnalazione lasciata il testo puo' essere cambiato
+    for (const v of P.V)
+      if (v.f && v.f !== firma(d, P.t, v)) {
+        lasciate.delete(v.f);
+        lasciate.add((v.f = firma(d, P.t, v)));
+        firme = true;
+      }
+  }
+  if (firme) salvaLasciate();
+  return fatte;
+}
+function correggiGruppo(g, k) {
+  g.fatte = [];
+  for (const [v, era] of ritoccaTutte(g.V.filter(aperta).map((v) => [v, v.s[k]]))) {
+    v.era = era;
+    v.ora = v.s[k];
+    g.fatte.push(v);
+  }
+  if (!g.fatte.length) {
+    tt.y = $('#tsc').scrollTop;
+    return void tutta();
+  }
+  ridisegna(g);
+}
+function lasciaGruppo(g) {
+  g.fatte = g.V.filter(aperta);
+  for (const v of g.fatte) {
+    v.via = 1;
+    lasciate.add((v.f = firma(v.d, tt.P.get(v.d).t, v)));
+  }
+  salvaLasciate();
+  ridisegna(g);
+}
+function imparaGruppi(L) {
+  for (const g of L) {
+    g.fatte = g.V.filter(aperta);
+    for (const v of g.fatte) v.via = 1;
+    const v = g.V[0];
+    miei.add((g.w = forma(tt.P.get(v.d).t.slice(v.i, v.j))));
+  }
+  salvaMie();
+  L.length > 1 ? disegnaTutto() : ridisegna(L[0]);
+}
+function annullaGruppo(g) {
+  const L = g.fatte.filter((v) => v.ora !== undefined);
+  for (const [v] of ritoccaTutte(L.map((v) => [v, v.era]))) delete v.ora;
+  for (const v of g.fatte)
+    if (v.via === 1) {
+      delete v.via;
+      if (v.f) lasciate.delete(v.f);
+      delete v.f;
+    }
+  if (g.w) {
+    miei.delete(g.w);
+    delete g.w;
+    salvaMie();
+  } else if (!L.length) salvaLasciate();
+  g.fatte = null;
+  ridisegna(g);
+}
+const FILTRI = {
+    '': 'Tutte',
+    O: 'Ortografia',
+    G: 'Grammatica',
+    V: 'Verbi',
+    P: 'Punteggiatura',
+    C: 'Consigli',
+    S: 'Usate spesso',
+  },
+  tipo = (g) => (g.V[0].sp ? 'S' : g.V[0].c),
+  visibili = () => tt.G.filter((g) => (tt.f ? tipo(g) === tt.f : tipo(g) !== 'S'));
+function testata() {
+  const N = {},
+    D = new Set();
+  let n = 0;
+  for (const g of tt.G) {
+    const k = tipo(g),
+      A = g.V.filter(aperta),
+      q = A.length && g.V[0].m === SPAZI ? 1 : A.length;
+    N[k] = (N[k] || 0) + q;
+    if (k === 'S') continue;
+    n += q;
+    for (const v of A) D.add(v.d);
+  }
+  N[''] = n;
+  return [
+    el('h2', {
+      textContent: n
+        ? `${quanti(n, 'cosa', 'cose')} da rivedere in ${quanti(D.size, 'giorno', 'giorni')}`
+        : tt.G.some((g) => tipo(g) !== 'S')
+          ? 'Riletto tutto'
+          : 'Niente da segnalare',
+    }),
+    ...(!n && [...tt.P.values()].some((P) => P.toccata)
+      ? [
+          el(
+            'div',
+            { className: 'sg cen' },
+            el('button', {
+              textContent: 'Controlla di nuovo',
+              onclick() {
+                tt.y = 0;
+                tutta();
+              },
+            }),
+          ),
+        ]
+      : []),
+    el(
+      'div',
+      { className: 'filtri' },
+      ...Object.entries(FILTRI)
+        .filter(([k]) => !k || k in N)
+        .map(([k, t]) =>
+          el('button', {
+            className: tt.f === k ? 'on' : '',
+            textContent: `${t} ${num(N[k] || 0)}`,
+            onclick() {
+              tt.f = k;
+              tt.n = PEZZO;
+              disegnaTutto();
+            },
+          }),
+        ),
+    ),
+  ];
+}
+// un esempio: la frase, con la data; toccandola si apre la pagina in quel punto
+function esempio(v) {
+  const t = tt.P.get(v.d).t;
+  return el(
+    'button',
+    {
+      className: 'fr',
+      ariaLabel: 'Apri la pagina',
+      onclick() {
+        if (t !== testo(v.d)) return void tutta();
+        tt.y = $('#tsc').scrollTop;
+        tt.torna = true;
+        apriPagina(v.d, 'tut', v.i);
+        $('#tx').setSelectionRange(v.i, v.j);
+      },
+    },
+    el('small', { textContent: lungo(v.d) }),
+    ...frase(t, v),
+  );
+}
+function scheda(g) {
+  const A = g.V.filter(aperta),
+    fatto = !!g.fatte,
+    L = fatto ? g.fatte : A,
+    v = L[0];
+  if (!v) return el('article', { hidden: true });
+  const n = L.length,
+    sp = v.m === SPAZI,
+    B = (x, f, c = '') => el('button', { className: c, textContent: x, onclick: f }),
+    D = new Set(L.map((x) => x.d)).size,
+    chiave = (x) => x.s.join('|'),
+    identiche = L.every((x) => chiave(x) === chiave(v)),
+    uguali = L.every((x) => forma(chiave(x)) === forma(chiave(v))),
+    tutte = n > 1 ? ` (tutte ${num(n)})` : '';
+  return el(
+    'article',
+    { className: fatto ? 'ok' : '' },
+    el('small', {
+      textContent: MARCHE[v.c] + (n > 1 ? `, ${num(n)} volte in ${quanti(D, 'giorno', 'giorni')}` : ''),
+    }),
+    ...(sp ? [] : L.slice(0, fatto ? 1 : 2).map(esempio)),
+    ...(fatto ? [] : [el('p', { className: 'mo', textContent: v.m })]),
+    el(
+      'div',
+      { className: 'sg' },
+      ...(fatto
+        ? [B('Annulla', () => annullaGruppo(g))]
+        : [
+            ...v.s.map((s, k) =>
+              B((sp || !uguali ? 'Correggi' : identiche ? s.trim() || s : forma(s)) + tutte, () => correggiGruppo(g, k), 'si'),
+            ),
+            B('Lascia così', () => lasciaGruppo(g)),
+            ...(v.m === NONTROVO ? [B('È giusta', () => imparaGruppi([g]))] : []),
+            ...(n > 1 && !sp
+              ? [
+                  B('Una per una', () => {
+                    tt.G.splice(tt.G.indexOf(g), 1, ...A.map((x) => ({ V: [x] })));
+                    disegnaTutto();
+                  }),
+                ]
+              : []),
+          ]),
+    ),
+  );
+}
+function ridisegna(g) {
+  const n = scheda(g);
+  g.n?.replaceWith(n);
+  g.n = n;
+  $('#tt').replaceChildren(...testata());
+}
+function disegnaTutto() {
+  const y = $('#tsc').scrollTop,
+    G = visibili(),
+    R = [el('div', { id: 'tt' }, ...testata())],
+    nota = (s) => R.push(el('p', { className: 'mo', textContent: s }));
+  if (tt.avviso && G.length) nota("Le correzioni cambiano subito le pagine. Non c'è un backup di oggi: conviene salvarlo prima.");
+  if (tt.f === 'S') {
+    nota('Parole che non trovo nel dizionario e che usi in più di 3 giorni: di solito sono nomi.');
+    const A = G.filter((g) => !g.fatte);
+    if (A.length > 1)
+      R.push(el('div', { className: 'sg' }, el('button', { textContent: 'Sono tutte giuste', onclick: () => imparaGruppi(A) })));
+  }
+  for (const g of G.slice(0, tt.n)) R.push((g.n = scheda(g)));
+  if (G.length > tt.n)
+    R.push(
+      el(
+        'div',
+        { className: 'sg' },
+        el('button', {
+          textContent: `Mostra altre (${num(G.length - tt.n)})`,
+          onclick() {
+            tt.n += PEZZO;
+            disegnaTutto();
+          },
+        }),
+      ),
+    );
+  $('#tl').replaceChildren(...R);
+  $('#tsc').scrollTop = y;
+}
+function chiudiTutto() {
+  tt = lasciate = null;
+  $('#tl').replaceChildren();
+}
 
 /* backup in PDF protetto dal codice del diario: AES-256 previsto dal formato PDF (revisione 6). Lo aprono Files su iPhone e i browser sul PC.
    Oltre alle pagine leggibili contiene la copia cifrata del diario, quella che serve a rimettere tutto nell'app.
@@ -4848,6 +5290,13 @@ function opzioni() {
       }),
       B('Carica backup', caricaBackup, 1),
     ),
+    H('Correttore'),
+    el('p', { textContent: 'Le correzioni proposte per tutte le pagine insieme.' }),
+    el(
+      'div',
+      { className: 'g' },
+      B('Rileggi tutto il diario', () => vai('tut'), 1),
+    ),
     H('Testo'),
     seg('t', 'm', [
       ['p', 'Piccolo'],
@@ -4866,7 +5315,7 @@ function opzioni() {
     el('p', {
       className: 'cre',
       textContent:
-        `Versione 14. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
+        `Versione 15. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
         'Emblemi: game-icons.net (Lorc, Delapouite e altri), licenza CC BY 3.0. Caratteri: IM Fell di Igino Marini, UnifrakturCook, Cutive Mono, licenza OFL. Correttore: lessico Morph-it! (Baroni, Zanchetta) e parole comuni dal progetto LanguageTool, LGPL 2.1; dizionario ortografico di Andrea Pescetti e PLIO, GPL 3.',
     }),
   );
@@ -4882,6 +5331,7 @@ async function blocca() {
   foglio = null;
   chiudiRil();
   miei = null;
+  chiudiTutto();
   txt.clear();
   enc.clear();
   chiudi?.();
