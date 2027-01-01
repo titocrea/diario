@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Diario</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5YOiwqWZz5fVqzB5JoOsuJyxLRcCoj68XP1Z/RKoje0='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/IFR9nd30aS0cf9jVcxjwpSSeRz/gYKDERAHAo9qmIU='; style-src 'unsafe-inline' 'self'; font-src data:; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diario"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0604"><meta name="format-detection" content="telephone=no">
@@ -4115,16 +4115,20 @@ $('#rl').onclick = rileggi;
    che va a capo negli stessi punti: si vedono solo le formule, ridisegnate in rosso sulle parole vere.
    Se la copia non coincide, resta nascosta e il testo si legge normalmente. */
 const FORMULA = "(?:pi(?:ù|u['’]?)\\s+tardi|la\\s+sera)",
-  rFor = new RegExp(`^([ \\t]*${FORMULA})([ \\t]*[.:,;…!–—-]*[ \\t]*$|(?=[ \\t]*:))`, 'i'),
+  rFor = new RegExp(`^[ \\t]*${FORMULA}(?![a-zà-ÿ'’])`, 'i'),
+  // dopo la formula: niente, un segno (due punti, punto, trattino) o una maiuscola. "La sera siamo usciti" e' una frase normale
+  rPoi = /^\s*[.:;…!–—-]|^[\s,]*$|^[\s,]*["'“‘«(]*\p{Lu}/u,
   rCe = new RegExp(`^[ \\t]*${FORMULA}`, 'im');
 // una riga come nodi: se e' una formula, la parte in rosso sta in <b>
 function rigaFormula(r) {
   const m = rFor.exec(r);
-  if (!m) return [r];
-  const resto = r.slice(m[0].length);
-  return [el('b', { textContent: m[0], className: resto.trim() ? '' : 'sola' }), resto];
+  if (!m || !rPoi.test(r.slice(m[0].length))) return [r];
+  const rosso = m[0] + /^(?:\s*[.:,;…!–—-]+)?/.exec(r.slice(m[0].length))[0],
+    resto = r.slice(rosso.length);
+  return [el('b', { textContent: rosso, className: resto.trim() ? '' : 'sola' }), resto];
 }
 let righe = [],
+  storto = '',
   rientro = null,
   lento;
 // margine interno che alcune versioni di iOS aggiungono alle caselle: si misura la larghezza a cui due parole vanno a capo
@@ -4176,23 +4180,31 @@ function combacia() {
   if (!T.clientHeight) return;
   const h = S.offsetHeight,
     d = T.scrollHeight;
-  $('#sp').classList.toggle('no', ![h, h - 24].some((x) => Math.abs(d - Math.max(T.clientHeight, x)) < 4));
+  const ok = [h, h - 24].some((x) => Math.abs(d - Math.max(T.clientHeight, x)) < 4);
+  $('#sp').classList.toggle('no', !ok);
+  // misure da leggere in fondo alle impostazioni se su un telefono non combacia
+  storto = ok ? '' : ` Formule non allineate: ${[h, d, T.clientHeight, T.clientWidth, rientro].join(' ')}.`;
   segui();
 }
 let alto = 0;
 function segui() {
-  const y = $('#tx').scrollTop,
-    S = $('#sp').firstElementChild;
-  // su iPhone la copia arriva un attimo dopo: durante uno scorrimento veloce si nasconde
-  if (mobile && Math.abs(y - alto) > 12) {
-    $('#sp').classList.add('via');
-    clearTimeout(lento);
-    lento = setTimeout(() => $('#sp').classList.remove('via'), 130);
-  }
-  alto = y;
-  S.style.transform = `translateY(${-y}px)`;
+  alto = $('#tx').scrollTop;
+  $('#sp').firstElementChild.style.transform = `translateY(${-alto}px)`;
 }
-$('#tx').addEventListener('scroll', () => righe.length && segui(), { passive: true });
+$('#tx').addEventListener(
+  'scroll',
+  () => {
+    if (!righe.length) return;
+    // su iPhone la copia arriva un attimo dopo: durante uno scorrimento veloce si nasconde
+    if (mobile && Math.abs($('#tx').scrollTop - alto) > 12) {
+      $('#sp').classList.add('via');
+      clearTimeout(lento);
+      lento = setTimeout(() => $('#sp').classList.remove('via'), 130);
+    }
+    segui();
+  },
+  { passive: true },
+);
 new ResizeObserver(combacia).observe($('#tx'));
 
 /* annulla e ripeti: per ogni giorno aperto, i testi come erano dopo ogni gruppo di tasti. Solo in memoria, sparisce chiudendo il diario */
@@ -5599,7 +5611,7 @@ function opzioni() {
     el('p', {
       className: 'cre',
       textContent:
-        `Versione 16. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}. ` +
+        `Versione 17. ${navigator.serviceWorker?.controller ? 'Pronto a funzionare senza rete' : 'Senza rete: non ancora pronto, riapri il diario'}.${storto} ` +
         'Emblemi: game-icons.net (Lorc, Delapouite e altri), licenza CC BY 3.0. Caratteri: IM Fell di Igino Marini, UnifrakturCook, Cutive Mono, licenza OFL. Correttore: lessico Morph-it! (Baroni, Zanchetta) e parole comuni dal progetto LanguageTool, LGPL 2.1; dizionario ortografico di Andrea Pescetti e PLIO, GPL 3.',
     }),
   );
